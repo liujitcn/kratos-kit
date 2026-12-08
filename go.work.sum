@@ -3348,6 +3348,7 @@ github.com/liujitcn/kratos-kit/config v0.0.31/go.mod h1:BZVaprSB8XoHbJbPsk219DjT
 github.com/liujitcn/kratos-kit/config v0.0.38/go.mod h1:sqhZ75bh6ggLdo3r4Szt+d5QOTJim8TnkLtTwzznhGA=
 github.com/liujitcn/kratos-kit/config v0.0.40/go.mod h1:i9p0VC/SoSuN2sZrj65rKCHxM7la3pyNj7qcjknIaAM=
 github.com/liujitcn/kratos-kit/config v0.0.41/go.mod h1:PYvsHgZVoBrARFlWDzsYmaHm4iMUdRVOchk+Pg06Nsc=
+github.com/liujitcn/kratos-kit/config v0.0.45/go.mod h1:YCRzFrhJkhX+nkKL0usm7EziRdyMmW43hcoXgP/XsbA=
 github.com/liujitcn/kratos-kit/database/gorm v0.0.24/go.mod h1:Zewb9BEqhVLNQAnT8Fk5i/SHkI906c/BYFHrhboBBPY=
 github.com/liujitcn/kratos-kit/database/gorm v0.0.33/go.mod h1:oVl384601SUdWOYM+G8DjT/Batc8VYsXYbdmHhVCGE4=
 github.com/liujitcn/kratos-kit/database/gorm v0.0.41/go.mod h1:nJOPsqdbrIeAi+t0dafwY5ErTmG5Ev8u4q6c9/68o2c=
@@ -3374,13 +3375,11 @@ github.com/liujitcn/kratos-kit/transport v0.0.26/go.mod h1:/w4Cgg+8PbBnydsllF/6e
 github.com/liujitcn/kratos-kit/transport/hptimer v0.0.6/go.mod h1:LuWGQ9Y+zNB9J/arFGPY402F+aUtOKEuFeMeJuYQA8Y=
 github.com/liujitcn/kratos-kit/transport/hptimer v0.0.8/go.mod h1:X4EBPsdIxgOMYLZGf2opyxz8bwYMRJJ2R44GGFFms7I=
 github.com/liujitcn/kratos-kit/transport/keepalive v0.0.15/go.mod h1:+cJGLHXYyBNKP+KVQ2czqydPlB/StDu7G3yVvzEK7co=
-github.com/liujitcn/kratos-kit/transport/keepalive v0.0.21/go.mod h1:qeXQazFcmVc5rswREslDUGcS0F0qRD8A/ar95jKZQnM=
 github.com/liujitcn/kratos-kit/transport/mcp v0.0.8/go.mod h1:W63Mt5wsQmauQYafM83BIADDXO8KYmoL46o3qkx4v8o=
 github.com/liujitcn/kratos-kit/transport/mcp v0.0.17/go.mod h1:vfLnnhmSwAkjFzKOTM8Znfb4GgX1Rl22K7MlbmF0m0w=
 github.com/liujitcn/kratos-kit/transport/mcp v0.0.19/go.mod h1:qE5Uonh2qMYDMpS3kn/F4ZZNz97nFME3B2sPKtaz4ko=
 github.com/liujitcn/kratos-kit/transport/sse v0.0.5/go.mod h1:JZa25PvVewUZd+3oi21mRgc4jocXV4DExyzSkSjrHlE=
 github.com/liujitcn/kratos-kit/transport/sse v0.0.16/go.mod h1:imiao85Z+fGw0oNXgFaQut6uzuJnRCejj8f7GyhhhP8=
-github.com/liujitcn/kratos-kit/transport/sse v0.0.21/go.mod h1:4lREiW3eXGLFKJ2GQronbghvT0/3eIuik1k/pGSr2+E=
 github.com/liujitcn/kratos-kit/utils v0.0.13/go.mod h1:p1J4hqE50vciwv/SMWJ1ponR9aRI7ZmKGYYZyE7bRG0=
 github.com/liujitcn/kratos-kit/utils v0.0.21/go.mod h1:60C5OyAsS8mzWih7NtB7KG8eM5xYhgcCJqAYcjnpq7M=
 github.com/liujitcn/kratos-kit/utils v0.0.25/go.mod h1:5Zx7XiM/MGbbQC9LZ4lG9wqqsks3UPyP7KQL5k34R6U=
