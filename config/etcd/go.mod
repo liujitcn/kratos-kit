@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/go-kratos/kratos/v3 v3.0.0
 	github.com/liujitcn/kratos-kit/api v0.0.44
-	github.com/liujitcn/kratos-kit/config v0.0.44
+	github.com/liujitcn/kratos-kit/config v0.0.45
 	go.etcd.io/etcd/client/v3 v3.7.4
 	google.golang.org/grpc v1.85.0
 )
@@ -119,7 +119,7 @@ require (
 	github.com/liujitcn/go-utils v0.0.45 // indirect
 	github.com/liujitcn/go-utils/crypto v0.0.20 // indirect
 	github.com/liujitcn/go-utils/translator v0.0.8 // indirect
-	github.com/liujitcn/kratos-kit v0.1.1 // indirect
+	github.com/liujitcn/kratos-kit v0.1.2 // indirect
 	github.com/liujitcn/kratos-kit/auth v0.0.37 // indirect
 	github.com/liujitcn/kratos-kit/auth/authn v0.0.29 // indirect
 	github.com/liujitcn/kratos-kit/auth/authn/middleware v0.0.26 // indirect
@@ -133,12 +133,12 @@ require (
 	github.com/liujitcn/kratos-kit/locker v0.0.27 // indirect
 	github.com/liujitcn/kratos-kit/oss v0.0.27 // indirect
 	github.com/liujitcn/kratos-kit/oss/s3 v0.0.7 // indirect
-	github.com/liujitcn/kratos-kit/queue v0.0.39 // indirect
+	github.com/liujitcn/kratos-kit/queue v0.0.40 // indirect
 	github.com/liujitcn/kratos-kit/queue/redisqueue v0.0.21 // indirect
 	github.com/liujitcn/kratos-kit/tracing v0.0.17 // indirect
-	github.com/liujitcn/kratos-kit/transport v0.0.32 // indirect
-	github.com/liujitcn/kratos-kit/transport/hptimer v0.0.12 // indirect
-	github.com/liujitcn/kratos-kit/transport/keepalive v0.0.20 // indirect
+	github.com/liujitcn/kratos-kit/transport v0.0.33 // indirect
+	github.com/liujitcn/kratos-kit/transport/hptimer v0.0.13 // indirect
+	github.com/liujitcn/kratos-kit/transport/keepalive v0.0.21 // indirect
 	github.com/liujitcn/kratos-kit/utils v0.0.30 // indirect
 	github.com/minio/crc64nvme v1.1.1 // indirect
 	github.com/minio/md5-simd v1.1.2 // indirect
