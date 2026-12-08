@@ -320,9 +320,11 @@ type mqttSubscriber struct {
 func (s *mqttSubscriber) Options() broker.SubscribeOptions { return s.options }
 func (s *mqttSubscriber) Topic() string                    { return s.topic }
 
+// subscribe 向 MQTT 服务端订阅主题。
 func (s *mqttSubscriber) subscribe(client *autopaho.ConnectionManager) error {
-	result, err := client.Subscribe(context.Background(), &paho.Subscribe{Subscriptions: map[string]paho.SubscribeOptions{
-		s.topic: {
+	result, err := client.Subscribe(context.Background(), &paho.Subscribe{Subscriptions: []paho.SubscribeOptions{
+		{
+			Topic:   s.topic,
 			QoS:     qosFromSubscribeOptions(s.options),
 			NoLocal: noLocalFromSubscribeOptions(s.options),
 		},
