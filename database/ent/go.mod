@@ -6,40 +6,40 @@ require (
 	entgo.io/ent v0.14.6
 	github.com/go-kratos/kratos/v3 v3.0.0
 	github.com/liujitcn/kratos-kit/api v0.0.44
-	github.com/liujitcn/kratos-kit/auth v0.0.35
+	github.com/liujitcn/kratos-kit/auth v0.0.37
 	github.com/liujitcn/kratos-kit/database/ent/driver v0.0.6
-	go.opentelemetry.io/otel v1.47.0
-	go.opentelemetry.io/otel/metric v1.47.0
-	go.opentelemetry.io/otel/trace v1.47.0
+	go.opentelemetry.io/otel v1.48.0
+	go.opentelemetry.io/otel/metric v1.48.0
+	go.opentelemetry.io/otel/trace v1.48.0
 )
 
 require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
-	github.com/go-playground/form/v4 v4.5.0 // indirect
-	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
+	github.com/go-playground/form/v4 v4.5.1 // indirect
+	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674 // indirect
 	github.com/grpc-ecosystem/go-grpc-middleware v1.4.0 // indirect
-	github.com/liujitcn/go-utils v0.0.44 // indirect
-	github.com/liujitcn/kratos-kit/auth/authn v0.0.27 // indirect
-	github.com/liujitcn/kratos-kit/auth/authn/middleware v0.0.24 // indirect
-	github.com/liujitcn/kratos-kit/auth/authz v0.0.26 // indirect
-	github.com/liujitcn/kratos-kit/auth/authz/middleware v0.0.23 // indirect
-	github.com/liujitcn/kratos-kit/cache v0.0.29 // indirect
-	github.com/liujitcn/kratos-kit/utils v0.0.28 // indirect
-	github.com/redis/go-redis/extra/rediscmd/v9 v9.23.0 // indirect
-	github.com/redis/go-redis/extra/redisotel/v9 v9.23.0 // indirect
-	github.com/redis/go-redis/v9 v9.23.0 // indirect
-	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
-	go.opentelemetry.io/otel/log v1.47.0 // indirect
+	github.com/liujitcn/go-utils v0.0.45 // indirect
+	github.com/liujitcn/kratos-kit/auth/authn v0.0.29 // indirect
+	github.com/liujitcn/kratos-kit/auth/authn/middleware v0.0.26 // indirect
+	github.com/liujitcn/kratos-kit/auth/authz v0.0.28 // indirect
+	github.com/liujitcn/kratos-kit/auth/authz/middleware v0.0.25 // indirect
+	github.com/liujitcn/kratos-kit/cache v0.0.31 // indirect
+	github.com/liujitcn/kratos-kit/utils v0.0.30 // indirect
+	github.com/redis/go-redis/extra/rediscmd/v9 v9.24.1 // indirect
+	github.com/redis/go-redis/extra/redisotel/v9 v9.24.1 // indirect
+	github.com/redis/go-redis/v9 v9.24.1 // indirect
+	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
+	go.opentelemetry.io/otel/log v1.48.0 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
-	golang.org/x/sync v0.24.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
-	google.golang.org/genproto/googleapis/api v0.0.0-20261005182115-fad411399dd8 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261005182115-fad411399dd8 // indirect
-	google.golang.org/grpc v1.84.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20261202194610-22e8acf14972 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261202194610-22e8acf14972 // indirect
+	google.golang.org/grpc v1.85.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
