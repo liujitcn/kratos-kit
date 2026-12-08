@@ -28,84 +28,31 @@ type backendDependency struct {
 	cached  bool
 }
 
-// resolveBackendDependency 查询发布版本，远端不可用时明确提示并使用完整本地缓存。
+// resolveBackendDependency 查询远端最新稳定发布版本，并检查该版本的本地缓存。
 func resolveBackendDependency() (backendDependency, error) {
 	return resolveBackendDependencyWithQuery(queryDependencyCommand)
 }
 
-// resolveBackendDependencyWithQuery 隔离版本查询，在 Git、Go 代理与本地缓存之间降级。
+// resolveBackendDependencyWithQuery 先确认远端最新版本，再检查本地是否已有对应依赖。
 func resolveBackendDependencyWithQuery(query func(string, ...string) ([]byte, error)) (backendDependency, error) {
-	cacheDirectory, err := query("go", "env", "GOMODCACHE")
+	projectProgress.Printf("检查远端 backend/v* tag（最多等待 20 秒）")
+	output, err := query("git", "ls-remote", "--tags", "--refs", "https://github.com/liujitcn/kratos-admin.git", "backend/v*")
+	if err != nil {
+		return backendDependency{}, fmt.Errorf("无法确认远端最新 Backend 稳定版本: %w", err)
+	}
+	var version string
+	version, err = latestBackendVersion(string(output))
 	if err != nil {
 		return backendDependency{}, err
 	}
-	cache := strings.TrimSpace(string(cacheDirectory))
-	projectProgress.Printf("检查远端 backend/v* tag（最多等待 20 秒）")
-	var output []byte
-	output, err = query("git", "ls-remote", "--tags", "--refs", "https://github.com/liujitcn/kratos-admin.git", "backend/v*")
-	var version string
-	if err == nil {
-		version, err = latestBackendVersion(string(output))
-	}
+	var cacheDirectory []byte
+	cacheDirectory, err = query("go", "env", "GOMODCACHE")
 	if err != nil {
-		failures := []error{err}
-		projectProgress.Printf("Git 版本查询失败，尝试 Go 代理（最多等待 20 秒）：%v", err)
-		output, err = query("go", "list", "-m", "-json", adminBackendModule+"@latest")
-		if err == nil {
-			var metadata struct{ Version string }
-			err = json.Unmarshal(output, &metadata)
-			if err == nil {
-				version = metadata.Version
-				if !isStableBackendVersion(version) {
-					err = fmt.Errorf("go 代理返回无效的 Backend 稳定版本: %q", version)
-				}
-			}
-		}
-		if err != nil {
-			failures = append(failures, err)
-			projectProgress.Printf("Go 代理版本查询失败，检查完整本地缓存：%v", err)
-			version, err = latestCachedBackendVersion(cache)
-			if err != nil {
-				return backendDependency{}, fmt.Errorf("远端不可用且没有可用的本地 Backend 缓存: %w", errors.Join(append(failures, err)...))
-			}
-			projectProgress.Printf("无法确认远端最新版本，使用本地缓存 Backend %s 继续生成", version)
-			return backendDependency{version: version, cached: true}, nil
-		}
-		projectProgress.Printf("Go 代理返回 Backend %s", version)
+		return backendDependency{}, err
 	}
 	var cached bool
-	cached, err = backendVersionCached(cache, version)
+	cached, err = backendVersionCached(strings.TrimSpace(string(cacheDirectory)), version)
 	return backendDependency{version: version, cached: cached}, err
-}
-
-// latestCachedBackendVersion 从完整本地缓存中选择当前模块可用的最高稳定版本。
-func latestCachedBackendVersion(cacheDirectory string) (string, error) {
-	entries, err := os.ReadDir(filepath.Join(cacheDirectory, "cache/download", adminBackendModule, "@v"))
-	if err != nil {
-		return "", fmt.Errorf("读取 Backend 缓存: %w", err)
-	}
-	var latest string
-	for _, entry := range entries {
-		if !strings.HasSuffix(entry.Name(), ".mod") {
-			continue
-		}
-		version := strings.TrimSuffix(entry.Name(), ".mod")
-		if !isStableBackendVersion(version) || (latest != "" && semver.Compare(version, latest) <= 0) {
-			continue
-		}
-		var cached bool
-		cached, err = backendVersionCached(cacheDirectory, version)
-		if err != nil {
-			return "", err
-		}
-		if cached {
-			latest = version
-		}
-	}
-	if latest == "" {
-		return "", fmt.Errorf("本地没有完整的 Backend 稳定版本缓存")
-	}
-	return latest, nil
 }
 
 // isStableBackendVersion 判断版本是否适用于无主版本后缀的 Backend 模块。
