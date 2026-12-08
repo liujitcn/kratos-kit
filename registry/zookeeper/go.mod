@@ -6,8 +6,8 @@ require (
 	github.com/go-kratos/kratos/v3 v3.0.0
 	github.com/go-zookeeper/zk v1.0.4
 	github.com/liujitcn/kratos-kit/api v0.0.44
-	github.com/liujitcn/kratos-kit/registry v0.0.27
-	golang.org/x/sync v0.24.0
+	github.com/liujitcn/kratos-kit/registry v0.0.28
+	golang.org/x/sync v0.25.0
 )
 
 require google.golang.org/protobuf v1.36.12 // indirect
