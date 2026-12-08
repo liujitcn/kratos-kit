@@ -1,6 +1,6 @@
-github.com/liujitcn/kratos-kit/transport v0.0.30 h1:Jjj7HU7nVpAE/MWwEv1o/kvIF58OginF/vBprW6ki5o=
-github.com/liujitcn/kratos-kit/transport v0.0.30/go.mod h1:Myibj/5n6r9DvW3oJ20rgg38ctqRDjNyjtVnKTIoMLY=
-github.com/sashabaranov/go-openai v1.43.0 h1:HNRpO8TAQ01ssO7aPXO/68QRlcCCYQQ5GfHbFceRZcY=
-github.com/sashabaranov/go-openai v1.43.0/go.mod h1:lj5b/K+zjTSFxVLijLSTDZuP7adOgerWeFyZLUhAKRg=
-golang.org/x/net v0.61.0 h1:RR+6j/BTBCrggOLugxa+66R8FvoN6MHlzDlZIbN9YFw=
-golang.org/x/net v0.61.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI=
+github.com/liujitcn/kratos-kit/transport v0.0.32 h1:yoiW+h/uXBR/8Q0gVy7zf0FxPadfZUwagec9sJBXyI0=
+github.com/liujitcn/kratos-kit/transport v0.0.32/go.mod h1:WbJibT/iPaHuTO8pIIRXCZu1IYYHcwEElEyCzCp+S/M=
+github.com/sashabaranov/go-openai v1.44.0 h1:wC3U/UMuaeuHSwQ4I1dg2oQJAx2NFUJ82th3NOAjIvc=
+github.com/sashabaranov/go-openai v1.44.0/go.mod h1:lj5b/K+zjTSFxVLijLSTDZuP7adOgerWeFyZLUhAKRg=
+golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=
+golang.org/x/net v0.63.0/go.mod h1:15JLg3IX1bLjHK264EZQEbIpTiR/KVLuo9CTRWd0pig=
