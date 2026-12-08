@@ -238,6 +238,11 @@ func (t *guardedTransport) RoundTrip(request *http.Request) (*http.Response, err
 	return t.base.RoundTrip(request)
 }
 
+// WrappedRoundTripper 向兼容包装链的 HTTP 客户端暴露底层传输，以便传递请求取消。
+func (t *guardedTransport) WrappedRoundTripper() http.RoundTripper {
+	return t.base
+}
+
 // CloseIdleConnections 透传空闲连接清理，临时客户端结束时不遗留连接池。
 func (t *guardedTransport) CloseIdleConnections() {
 	if transport, ok := t.base.(interface{ CloseIdleConnections() }); ok {
