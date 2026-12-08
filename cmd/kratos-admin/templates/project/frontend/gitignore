@@ -1,0 +1,26 @@
+# 依赖和包管理缓存
+node_modules/
+.pnpm-store/
+
+# 构建产物和缓存
+dist/
+unpackage/
+.turbo/
+.vite/
+.cache/
+.temp/
+coverage/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+
+# 本地环境配置
+.env.local
+.env.*.local
+
+# IDE 和运行日志
+.hbuilderx/
+.idea/
+.vscode/
+.DS_Store
+*.log

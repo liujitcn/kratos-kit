@@ -56,9 +56,11 @@ shop-admin
 命令按四个阶段执行：
 
 1. 创建目录并渲染内置模板；
-2. 使用三个前端 CLI 初始化 `frontend/admin`、`frontend/uni-app` 和 `frontend/taro-app`；
+2. 使用三个前端 CLI 初始化 `frontend/admin`、`frontend/uni-app` 和 `frontend/taro-app`，适配业务模块包名与 uni-app 类型配置；
 3. 查询 kratos-admin 远端最新稳定 Backend tag，写入该版本，执行 `go mod tidy`（由 Backend 依赖解析匹配的 API 版本）和代码生成；
-4. 格式化并执行后端测试。
+4. 离线生成并校验 OpenAPI 多语言文档，生成 Wire、格式化并执行后端测试。
+
+生成环境需要 Go、Node.js、pnpm、make、Python 3（含 PyYAML）和 Perl。业务模块的三个前端 npm 包分别使用 `@<module>/admin-module`、`@<module>/uni-app-module`、`@<module>/taro-app-module`。生成项目包含 npm 发布工作流，后端静态资源位于 `backend/web`，运行期根密钥位于 `backend/data/root.key`。
 
 每次创建项目都会查询 kratos-admin 远端最新稳定 Backend tag 和三个前端 CLI 的 npm latest 版本，单次版本查询有 20 秒超时。只有已确认的最新版本才可复用本地依赖缓存；无法确认远端最新版本时直接失败。任一阶段失败都会删除本次新建的未完成目录。命令会实时转发子命令输出，并每 10 秒打印一次仍在执行的状态。
 

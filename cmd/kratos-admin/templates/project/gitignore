@@ -65,10 +65,15 @@ service_tmp/
 /backend/legacy-data/
 /backend/runtime/
 /backend/configs/root.key
+/backend/root.key
 /gorse/data/
 
+node_modules/
 .pnpm-store/
 *.tgz
 .turbo/
 .workbuddy/
 /docs/superpowers/
+
+__pycache__/
+*.pyc

@@ -7,6 +7,7 @@ import argparse
 import json
 import re
 import sys
+import subprocess
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -16,10 +17,8 @@ sys.path.insert(0, str(SCRIPT_DIR))
 from generate_locale_drafts import parse_primary_i18n_sources  # noqa: E402
 from sync_locales import (  # noqa: E402
     DEFAULT_LOCALE,
-    FRONTEND_GENERATED_FILES,
     LOCALE_DIRECTORIES,
     locale_files,
-    render_frontend_generated,
     validate_locale_sets,
 )
 
@@ -130,10 +129,11 @@ def verify_language_bundles() -> list[str]:
     """校验语言集合、语言键、占位符和前端注册生成物。"""
     file_sets = {name: locale_files(directory) for name, directory in LOCALE_DIRECTORIES.items()}
     locales = validate_locale_sets(file_sets)
-    for name, path in FRONTEND_GENERATED_FILES.items():
-        expected = render_frontend_generated(locales, name == "admin-core", name == "admin-core")
-        if not path.exists() or path.read_text(encoding="utf-8") != expected:
-            raise VerificationError(f"前端语言注册生成物过期，请执行 make i18n-sync: {path}")
+    for terminal in ("admin", "uni-app", "taro-app"):
+        script = ROOT / "frontend" / terminal / "scripts/sync-locales.mjs"
+        result = subprocess.run(["node", str(script)], cwd=ROOT, capture_output=True, text=True)
+        if result.returncode != 0:
+            raise VerificationError(f"前端语言注册生成物校验失败: {script}: {result.stderr.strip() or result.stdout.strip()}")
     return locales
 
 

@@ -6,13 +6,10 @@ bin
 !bin/
 !bin/server
 configs/*.dev.yaml
-data/*
-!data/admin
-!data/admin/**
-!data/uni-app
-!data/uni-app/**
-!data/taro-app
-!data/taro-app/**
+configs/*_local.yaml
+configs/root.key
+root.key
+data/
 tmp
 dist
 runtime

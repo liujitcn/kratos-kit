@@ -13,7 +13,7 @@ data:
         addr:
             - 127.0.0.1:6379
         db: 1
-        password: 112233
+        password: "112233"
     queue:
         memory:
             pool_size: 1000

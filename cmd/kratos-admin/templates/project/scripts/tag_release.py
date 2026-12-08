@@ -268,6 +268,8 @@ def ensure_release_tags(version: tuple[int, int, int], commit: str) -> None:
 
 def ensure_github_cli() -> None:
     """确保本机可通过 GitHub CLI 等待 npm 发布结果。"""
+    if not (ROOT / ".github/workflows" / NPM_WORKFLOW).is_file():
+        raise RuntimeError(f"缺少 npm 发布工作流: {NPM_WORKFLOW}")
     if shutil.which("gh") is None:
         raise RuntimeError("make tag 需要 GitHub CLI，请先安装 gh 并执行 gh auth login")
     result = subprocess.run(

@@ -261,6 +261,10 @@ func initializeProjectWithRunner(target, frontendModule string, runner projectCo
 			return fmt.Errorf("生成 %s 前端失败: %w", cli.name, err)
 		}
 	}
+	err = adaptFrontend(filepath.Join(target, "frontend"), frontendModule)
+	if err != nil {
+		return fmt.Errorf("适配前端模板失败: %w", err)
+	}
 	backendTarget := filepath.Join(target, "backend")
 	projectProgress.Printf("[3/4] 对比 Backend 发布 tag 与本地 Go 模块缓存")
 	var dependency backendDependency
@@ -282,7 +286,13 @@ func initializeProjectWithRunner(target, frontendModule string, runner projectCo
 	if err != nil {
 		return err
 	}
-	projectProgress.Printf("[4/4] 生成 Wire、格式化并测试后端")
+	projectProgress.Printf("[4/4] 生成多语言文档、Wire、格式化并测试后端")
+	for _, args := range [][]string{{"i18n-openapi", "I18N_OFFLINE=1", "I18N_AUTO_LOCALIZE=0"}, {"i18n-verify"}} {
+		err = runner(target, ".", "make", args...)
+		if err != nil {
+			return err
+		}
+	}
 	// 创建项目时直接运行固定版本 Wire，不依赖用户预先安装全局生成工具。
 	for _, directory := range []string{"internal/module", "internal/cmd/server"} {
 		err = runner(backendTarget, directory, "go", "run", "github.com/google/wire/cmd/wire@v0.7.0", ".")

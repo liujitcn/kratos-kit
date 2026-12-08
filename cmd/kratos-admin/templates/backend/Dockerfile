@@ -8,14 +8,14 @@ WORKDIR /app
 
 COPY bin/server ./server
 COPY configs ./configs
-COPY data/admin /opt/kratos-admin/static/admin
-COPY data/uni-app /opt/kratos-admin/static/uni-app
-COPY data/taro-app /opt/kratos-admin/static/taro-app
+COPY web/admin ./web/admin
+COPY web/uni-app ./web/uni-app
+COPY web/taro-app ./web/taro-app
 COPY scripts/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
     && mkdir -p /app/data /app/logs /app/backups \
-    && chown -R kratos:kratos /app /opt/kratos-admin /usr/local/bin/docker-entrypoint.sh
+    && chown -R kratos:kratos /app /usr/local/bin/docker-entrypoint.sh
 
 VOLUME ["/app/data", "/app/logs", "/app/backups"]
 
