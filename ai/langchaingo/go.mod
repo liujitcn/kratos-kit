@@ -3,7 +3,7 @@ module github.com/liujitcn/kratos-kit/ai/langchaingo
 go 1.27.0
 
 require (
-	github.com/liujitcn/kratos-kit/ai/model v0.0.13
+	github.com/liujitcn/kratos-kit/ai/model v0.0.14
 	github.com/tmc/langchaingo v0.1.16
 )
 
@@ -27,7 +27,7 @@ require (
 	github.com/json-iterator/go v1.1.13-0.20220915233716-71ac16282d12 // indirect
 	github.com/klauspost/compress v1.20.5 // indirect
 	github.com/ledongthuc/pdf v0.0.0-20250511090121-5959a4027728 // indirect
-	github.com/liujitcn/kratos-kit/transport v0.0.32 // indirect
+	github.com/liujitcn/kratos-kit/transport v0.0.33 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/mitchellh/copystructure v1.2.0 // indirect

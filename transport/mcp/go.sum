@@ -35,10 +35,10 @@ github.com/liujitcn/kratos-kit/broker v0.0.17 h1:CuG4qwbrWip3QGq7xYo84wTyEvSPP5s
 github.com/liujitcn/kratos-kit/broker v0.0.17/go.mod h1:eQz69/aUzpgpZChuOLRRlHuwK6ZuOEaM1jxW790YGuA=
 github.com/liujitcn/kratos-kit/tracing v0.0.17 h1:TJgWrbjXleVuVkJ+fyRLVR50dBWyPvS44ry7VchHy2o=
 github.com/liujitcn/kratos-kit/tracing v0.0.17/go.mod h1:bWcqh8MZcPX5tayM1M7a0JQYuDFpFsgAzT69Kjzc2qo=
-github.com/liujitcn/kratos-kit/transport v0.0.32 h1:yoiW+h/uXBR/8Q0gVy7zf0FxPadfZUwagec9sJBXyI0=
-github.com/liujitcn/kratos-kit/transport v0.0.32/go.mod h1:WbJibT/iPaHuTO8pIIRXCZu1IYYHcwEElEyCzCp+S/M=
-github.com/liujitcn/kratos-kit/transport/keepalive v0.0.20 h1:XznrOwnlLHmUlLV/ymDe4TAlLBzt8WtcyzdGCAcyL50=
-github.com/liujitcn/kratos-kit/transport/keepalive v0.0.20/go.mod h1:YPheh0QIL6Snok7ovUDUODk8k67DxsZxYkrFxKv07Dk=
+github.com/liujitcn/kratos-kit/transport v0.0.33 h1:1YyHhyB5jBRiPmh+ng9HsrPM6vOZ3qSkJCOiXHweFys=
+github.com/liujitcn/kratos-kit/transport v0.0.33/go.mod h1:WbJibT/iPaHuTO8pIIRXCZu1IYYHcwEElEyCzCp+S/M=
+github.com/liujitcn/kratos-kit/transport/keepalive v0.0.21 h1:SpzAwwDDw4xwJfOJI2feHWUBgIj6cZQst4h9ZMCBDbw=
+github.com/liujitcn/kratos-kit/transport/keepalive v0.0.21/go.mod h1:qeXQazFcmVc5rswREslDUGcS0F0qRD8A/ar95jKZQnM=
 github.com/mark3labs/mcp-go v1.8.0 h1:spNIiMhLciicbfKHqdcNs0Rl+4vb5UxhUtkdXmXyvCI=
 github.com/mark3labs/mcp-go v1.8.0/go.mod h1:6L8eBboqlAMnYrvl8rpbUeV2qE/SJh52aVGrXIomVb0=
 github.com/openzipkin/zipkin-go v0.4.3 h1:9EGwpqkgnwdEIJ+Od7QVSEIH+ocmm5nPat0G7sjsSdg=

@@ -6,7 +6,7 @@ require (
 	github.com/cloudwego/eino v0.9.23
 	github.com/cloudwego/eino-ext/components/model/agenticopenai v0.2.5
 	github.com/eino-contrib/jsonschema v1.0.3
-	github.com/liujitcn/kratos-kit/ai/model v0.0.13
+	github.com/liujitcn/kratos-kit/ai/model v0.0.14
 )
 
 require (
@@ -28,7 +28,7 @@ require (
 	github.com/json-iterator/go v1.1.13-0.20220915233716-71ac16282d12 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
-	github.com/liujitcn/kratos-kit/transport v0.0.32 // indirect
+	github.com/liujitcn/kratos-kit/transport v0.0.33 // indirect
 	github.com/mailru/easyjson v0.9.2 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
