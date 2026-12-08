@@ -3286,7 +3286,6 @@ github.com/ldez/tagliatelle v0.8.0 h1:QczqVPa22JdT40p3m5JTTVmPMv5wDORqdomJn6/Pnn
 github.com/ldez/tagliatelle v0.8.0/go.mod h1:K9n83Wv0wyVq3JYF9WI28BX8xXhDBVP3thHJ0ENuiEs=
 github.com/ldez/usetesting v0.5.0 h1:3/QtzZObBKLy1F4F8jLuKJiKBjjVFi1IavpoWbmqLwc=
 github.com/ldez/usetesting v0.5.0/go.mod h1:Spnb4Qppf8JTuRgblLrEWb7IE6rDmUpGvxY3iRrzvDQ=
-github.com/ledongthuc/pdf v0.0.0-20250511090121-5959a4027728/go.mod h1:1fEHWurg7pvf5SG6XNE5Q8UZmOwex51Mkx3SLhrW5B4=
 github.com/leodido/go-urn v1.2.1 h1:BqpAaACuzVSgi/VLzGZIobT2z4v53pjosyNd9Yv6n/w=
 github.com/leodido/go-urn v1.4.0 h1:WT9HwE9SGECu3lg4d/dIA+jxlljEa1/ffXKmRjqdmIQ=
 github.com/leodido/go-urn v1.4.0/go.mod h1:bvxc+MVxLKB4z00jd1z+Dvzr47oO32F/QSNjSBOlFxI=
@@ -3360,7 +3359,6 @@ github.com/liujitcn/kratos-kit/locker v0.0.16/go.mod h1:BYzE0Gxw7s6XdMY897Cf0eRY
 github.com/liujitcn/kratos-kit/locker v0.0.23/go.mod h1:iKjdq/P2Y/gpJt8SECSYxE66IAgGtr53dM9Ft1U8u8o=
 github.com/liujitcn/kratos-kit/logger v0.0.21/go.mod h1:iNg7U22TxKkJVwEEVGJuS+nw1w6kRg2bFV7aN1yZdxI=
 github.com/liujitcn/kratos-kit/logger v0.0.23/go.mod h1:iNg7U22TxKkJVwEEVGJuS+nw1w6kRg2bFV7aN1yZdxI=
-github.com/liujitcn/kratos-kit/logger v0.0.39/go.mod h1:r4j3ul+mpq2jPJnvGFJvAKDAQwHkudiEln3OTRNT0Tc=
 github.com/liujitcn/kratos-kit/oss v0.0.10/go.mod h1:Z1mFZ2jCnqyObUsI3wKEtWYB99QR8V9y4VoucHDCcjg=
 github.com/liujitcn/kratos-kit/oss v0.0.17/go.mod h1:rqCOKzA2NZjGHW6AvAuMbs+dtsObhtVMEBM/y91OSyM=
 github.com/liujitcn/kratos-kit/oss v0.0.23/go.mod h1:T3deqP2HHS6wD6We/DSEYCiINBMpCKZX3ay17cs0QbI=
@@ -3376,11 +3374,13 @@ github.com/liujitcn/kratos-kit/transport v0.0.26/go.mod h1:/w4Cgg+8PbBnydsllF/6e
 github.com/liujitcn/kratos-kit/transport/hptimer v0.0.6/go.mod h1:LuWGQ9Y+zNB9J/arFGPY402F+aUtOKEuFeMeJuYQA8Y=
 github.com/liujitcn/kratos-kit/transport/hptimer v0.0.8/go.mod h1:X4EBPsdIxgOMYLZGf2opyxz8bwYMRJJ2R44GGFFms7I=
 github.com/liujitcn/kratos-kit/transport/keepalive v0.0.15/go.mod h1:+cJGLHXYyBNKP+KVQ2czqydPlB/StDu7G3yVvzEK7co=
+github.com/liujitcn/kratos-kit/transport/keepalive v0.0.21/go.mod h1:qeXQazFcmVc5rswREslDUGcS0F0qRD8A/ar95jKZQnM=
 github.com/liujitcn/kratos-kit/transport/mcp v0.0.8/go.mod h1:W63Mt5wsQmauQYafM83BIADDXO8KYmoL46o3qkx4v8o=
 github.com/liujitcn/kratos-kit/transport/mcp v0.0.17/go.mod h1:vfLnnhmSwAkjFzKOTM8Znfb4GgX1Rl22K7MlbmF0m0w=
 github.com/liujitcn/kratos-kit/transport/mcp v0.0.19/go.mod h1:qE5Uonh2qMYDMpS3kn/F4ZZNz97nFME3B2sPKtaz4ko=
 github.com/liujitcn/kratos-kit/transport/sse v0.0.5/go.mod h1:JZa25PvVewUZd+3oi21mRgc4jocXV4DExyzSkSjrHlE=
 github.com/liujitcn/kratos-kit/transport/sse v0.0.16/go.mod h1:imiao85Z+fGw0oNXgFaQut6uzuJnRCejj8f7GyhhhP8=
+github.com/liujitcn/kratos-kit/transport/sse v0.0.21/go.mod h1:4lREiW3eXGLFKJ2GQronbghvT0/3eIuik1k/pGSr2+E=
 github.com/liujitcn/kratos-kit/utils v0.0.13/go.mod h1:p1J4hqE50vciwv/SMWJ1ponR9aRI7ZmKGYYZyE7bRG0=
 github.com/liujitcn/kratos-kit/utils v0.0.21/go.mod h1:60C5OyAsS8mzWih7NtB7KG8eM5xYhgcCJqAYcjnpq7M=
 github.com/liujitcn/kratos-kit/utils v0.0.25/go.mod h1:5Zx7XiM/MGbbQC9LZ4lG9wqqsks3UPyP7KQL5k34R6U=

@@ -9,7 +9,7 @@ require (
 	github.com/liujitcn/kratos-kit/key v0.0.13
 	github.com/liujitcn/kratos-kit/locker v0.0.27
 	github.com/liujitcn/kratos-kit/oss v0.0.27
-	github.com/liujitcn/kratos-kit/queue v0.0.39
+	github.com/liujitcn/kratos-kit/queue v0.0.40
 )
 
 require (
@@ -127,9 +127,9 @@ require (
 	github.com/liujitcn/kratos-kit/oss/s3 v0.0.7 // indirect
 	github.com/liujitcn/kratos-kit/queue/redisqueue v0.0.21 // indirect
 	github.com/liujitcn/kratos-kit/tracing v0.0.17 // indirect
-	github.com/liujitcn/kratos-kit/transport v0.0.32 // indirect
-	github.com/liujitcn/kratos-kit/transport/hptimer v0.0.12 // indirect
-	github.com/liujitcn/kratos-kit/transport/keepalive v0.0.20 // indirect
+	github.com/liujitcn/kratos-kit/transport v0.0.33 // indirect
+	github.com/liujitcn/kratos-kit/transport/hptimer v0.0.13 // indirect
+	github.com/liujitcn/kratos-kit/transport/keepalive v0.0.21 // indirect
 	github.com/liujitcn/kratos-kit/utils v0.0.30 // indirect
 	github.com/minio/crc64nvme v1.1.1 // indirect
 	github.com/minio/md5-simd v1.1.2 // indirect
