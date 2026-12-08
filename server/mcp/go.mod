@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/liujitcn/kratos-kit/api v0.0.44
-	github.com/liujitcn/kratos-kit/transport/mcp v0.0.22
+	github.com/liujitcn/kratos-kit/transport/mcp v0.0.23
 	github.com/liujitcn/kratos-kit/utils v0.0.30
 	github.com/mark3labs/mcp-go v1.8.0
 )
@@ -22,8 +22,8 @@ require (
 	github.com/liujitcn/go-utils v0.0.45 // indirect
 	github.com/liujitcn/kratos-kit/broker v0.0.17 // indirect
 	github.com/liujitcn/kratos-kit/tracing v0.0.17 // indirect
-	github.com/liujitcn/kratos-kit/transport v0.0.32 // indirect
-	github.com/liujitcn/kratos-kit/transport/keepalive v0.0.20 // indirect
+	github.com/liujitcn/kratos-kit/transport v0.0.33 // indirect
+	github.com/liujitcn/kratos-kit/transport/keepalive v0.0.21 // indirect
 	github.com/openzipkin/zipkin-go v0.4.3 // indirect
 	github.com/redis/go-redis/v9 v9.24.1 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
