@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/go-kratos/kratos/v3 v3.0.0
-	github.com/liujitcn/kratos-kit/transport v0.0.32
+	github.com/liujitcn/kratos-kit/transport v0.0.33
 	google.golang.org/grpc v1.85.0
 )
 

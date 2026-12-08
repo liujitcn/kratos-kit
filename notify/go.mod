@@ -9,7 +9,7 @@ require (
 	github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.1.226
 	github.com/liujitcn/go-utils/http v0.0.10
 	github.com/liujitcn/kratos-kit/cache v0.0.31
-	github.com/liujitcn/kratos-kit/transport v0.0.32
+	github.com/liujitcn/kratos-kit/transport v0.0.33
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.229
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/sms v1.3.222
 )

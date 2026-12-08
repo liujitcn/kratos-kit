@@ -115,8 +115,8 @@ github.com/liujitcn/kratos-kit/api v0.0.44 h1:dNvFACdMVfQu33T6BgTNYKu8o7Uzp19HW1
 github.com/liujitcn/kratos-kit/api v0.0.44/go.mod h1:DVRd76dXC0xH2h1qxgY3WqWlxefwIPvE69wiNM8PQnk=
 github.com/liujitcn/kratos-kit/cache v0.0.31 h1:xGoXBz1Gyl+azPPsJdyAzQCYpXnQhz9XLTJBWcGLXHk=
 github.com/liujitcn/kratos-kit/cache v0.0.31/go.mod h1:lv4c5sa6/65u5FDTgq+EpUWS2luDrNrLgmCb6Oj3Cdo=
-github.com/liujitcn/kratos-kit/transport v0.0.32 h1:yoiW+h/uXBR/8Q0gVy7zf0FxPadfZUwagec9sJBXyI0=
-github.com/liujitcn/kratos-kit/transport v0.0.32/go.mod h1:WbJibT/iPaHuTO8pIIRXCZu1IYYHcwEElEyCzCp+S/M=
+github.com/liujitcn/kratos-kit/transport v0.0.33 h1:1YyHhyB5jBRiPmh+ng9HsrPM6vOZ3qSkJCOiXHweFys=
+github.com/liujitcn/kratos-kit/transport v0.0.33/go.mod h1:WbJibT/iPaHuTO8pIIRXCZu1IYYHcwEElEyCzCp+S/M=
 github.com/liujitcn/kratos-kit/utils v0.0.30 h1:Gdi4GLtDQiFDMVIB3SjtI7ZeHj/9+SJSSLnjftQ11+c=
 github.com/liujitcn/kratos-kit/utils v0.0.30/go.mod h1:aBofGqNgIzX69fdIWe5W1jzLaLBygn07stZ6o1nlU6Q=
 github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
