@@ -1,25 +1,18 @@
 #!/usr/bin/env python3
-"""统一升级根项目、后端模块和前端 npm 包的版本并推送 tag。"""
+"""统一升级根项目和 Backend 版本并推送 tag。"""
 
 from __future__ import annotations
 
 import argparse
-import json
 import re
-import shutil
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE_FILES = tuple(
-    ROOT / f"frontend/{terminal}/packages/modules/{module}/package.json"
-    for terminal in ("admin", "uni-app", "taro-app")
-    for module in (__MODULES_PYTHON__)
-)
+PROJECT_VERSION_FILE = ROOT / "backend/internal/const/app.go"
 TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
-NPM_WORKFLOW = "publish-npm.yml"
+PROJECT_VERSION_RE = re.compile(r'(?m)^(\s*Version\s*=\s*")[^"]+("\s*)$')
 
 
 def run(cmd: list[str], *, cwd: Path = ROOT, check: bool = True) -> str:
@@ -50,7 +43,7 @@ def parse_version(value: str) -> tuple[int, int, int]:
 
 
 def version_text(version: tuple[int, int, int]) -> str:
-    """格式化 npm 版本号。"""
+    """格式化版本号。"""
     return ".".join(str(part) for part in version)
 
 
@@ -166,9 +159,9 @@ def tag_commit(tag: str) -> str:
 
 
 def release_tags(version: tuple[int, int, int]) -> tuple[str, ...]:
-    """生成统一版本对应的三个发布 tag。"""
+    """生成根项目和 Backend 发布 tag。"""
     root_tag = tag_text(version)
-    return root_tag, f"backend/{root_tag}", f"npm/{root_tag}"
+    return root_tag, f"backend/{root_tag}"
 
 
 def resolve_release_tags(version: tuple[int, int, int]) -> tuple[str, ...]:
@@ -193,7 +186,7 @@ def release_version_at_head() -> tuple[int, int, int] | None:
     if tag_commit(root_latest[1]) != head:
         return None
 
-    for prefix in ("backend/", "npm/"):
+    for prefix in ("backend/",):
         component_latest = latest_tag(prefix)
         if component_latest and component_latest[0] > root_latest[0]:
             raise RuntimeError(
@@ -202,27 +195,20 @@ def release_version_at_head() -> tuple[int, int, int] | None:
     return root_latest[0]
 
 
-def update_package_versions(version: tuple[int, int, int]) -> list[Path]:
-    """将全部前端 npm 包统一更新到目标版本。"""
+def update_project_version(version: tuple[int, int, int]) -> bool:
+    """将后端服务版本更新为不带 v 前缀的发布版本。"""
     target = version_text(version)
-    changed: list[Path] = []
-    for path in PACKAGE_FILES:
-        try:
-            package = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as err:
-            raise RuntimeError(f"无法读取 npm 包配置: {path}: {err}") from err
-        current = package.get("version")
-        if not isinstance(current, str):
-            raise RuntimeError(f"npm 包缺少合法 version: {path}")
-        if parse_version(current) > version:
-            raise RuntimeError(f"npm 包版本 {current} 高于目标版本 {target}: {path}")
-        if current == target:
-            continue
-        package["version"] = target
-        content = json.dumps(package, ensure_ascii=False, indent=2) + "\n"
-        path.write_text(content, encoding="utf-8")
-        changed.append(path)
-    return changed
+    try:
+        content = PROJECT_VERSION_FILE.read_text(encoding="utf-8")
+    except OSError as err:
+        raise RuntimeError(f"无法读取后端版本文件: {PROJECT_VERSION_FILE}: {err}") from err
+    updated, count = PROJECT_VERSION_RE.subn(rf"\g<1>{target}\g<2>", content)
+    if count != 1:
+        raise RuntimeError(f"后端版本文件中应有且只有一个 Version 定义: {PROJECT_VERSION_FILE}")
+    if updated == content:
+        return False
+    PROJECT_VERSION_FILE.write_text(updated, encoding="utf-8")
+    return True
 
 
 def commit_all_changes(version: tuple[int, int, int]) -> None:
@@ -232,11 +218,6 @@ def commit_all_changes(version: tuple[int, int, int]) -> None:
         return
     run(["git", "add", "-A"])
     run(["git", "commit", "-m", f"chore(release): 统一升级 v{version_text(version)}"])
-
-
-def run_frontend_package() -> None:
-    """检查并打包全部前端 npm 包。"""
-    run_stream(["make", "-C", "frontend", "package"])
 
 
 def push_branch(branch: str) -> None:
@@ -266,98 +247,13 @@ def ensure_release_tags(version: tuple[int, int, int], commit: str) -> None:
         print(f"已补推 tag: {tag}")
 
 
-def ensure_github_cli() -> None:
-    """确保本机可通过 GitHub CLI 等待 npm 发布结果。"""
-    if not (ROOT / ".github/workflows" / NPM_WORKFLOW).is_file():
-        raise RuntimeError(f"缺少 npm 发布工作流: {NPM_WORKFLOW}")
-    if shutil.which("gh") is None:
-        raise RuntimeError("make tag 需要 GitHub CLI，请先安装 gh 并执行 gh auth login")
-    result = subprocess.run(
-        ["gh", "auth", "status"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        raise RuntimeError("GitHub CLI 尚未登录，请先执行 gh auth login")
-
-
-def find_npm_workflow(commit: str) -> tuple[dict[str, object] | None, str]:
-    """查询指定提交最近一次 npm workflow。"""
-    result = subprocess.run(
-        [
-            "gh",
-            "run",
-            "list",
-            "--workflow",
-            NPM_WORKFLOW,
-            "--event",
-            "push",
-            "--limit",
-            "20",
-            "--json",
-            "databaseId,headSha,status,conclusion,url",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        return None, result.stderr.strip() or result.stdout.strip()
-    try:
-        runs = json.loads(result.stdout)
-    except json.JSONDecodeError as err:
-        return None, str(err)
-    workflow = next((item for item in runs if item.get("headSha") == commit), None)
-    return workflow, ""
-
-
-def watch_npm_workflow(workflow: dict[str, object]) -> None:
-    """等待 npm workflow 完成并透传执行结果。"""
-    print(f"npm 发布任务: {workflow['url']}")
-    run_stream(["gh", "run", "watch", str(workflow["databaseId"]), "--exit-status"])
-
-
-def wait_npm_workflow(commit: str) -> None:
-    """等待当前发布提交对应的 npm workflow 完成。"""
-    last_error = ""
-    for _ in range(30):
-        workflow, last_error = find_npm_workflow(commit)
-        if workflow is not None:
-            watch_npm_workflow(workflow)
-            return
-        time.sleep(2)
-    detail = f": {last_error}" if last_error else ""
-    raise RuntimeError(f"未找到 npm 发布 workflow，请到 GitHub Actions 检查{detail}")
-
-
-def resume_npm_workflow(commit: str) -> None:
-    """复用当前版本的 npm workflow，失败时重跑，运行中则继续等待。"""
-    workflow, error = find_npm_workflow(commit)
-    if workflow is None:
-        if error:
-            raise RuntimeError(f"查询 npm 发布 workflow 失败: {error}")
-        wait_npm_workflow(commit)
-        return
-
-    if workflow.get("status") == "completed":
-        if workflow.get("conclusion") == "success":
-            print(f"npm 发布已完成: {workflow['url']}")
-            return
-        print(f"重新运行失败的 npm 发布任务: {workflow['url']}")
-        run(["gh", "run", "rerun", str(workflow["databaseId"])])
-    else:
-        print(f"继续等待 npm 发布任务: {workflow['url']}")
-    watch_npm_workflow(workflow)
-
-
 def run_backend_tests() -> None:
     """发布前执行后端完整测试。"""
     run_stream(["go", "test", "./..."], cwd=ROOT / "backend")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="统一发布根项目、backend tag 和 frontend npm 包")
+    parser = argparse.ArgumentParser(description="统一发布根项目和 backend tag")
     parser.add_argument("--version", help="目标版本，支持 X.Y.Z 或 vX.Y.Z；不指定时自动递增")
     parser.add_argument("--dry-run", action="store_true", help="仅检查并打印目标，不修改文件、不提交、不推送")
     args = parser.parse_args()
@@ -375,34 +271,27 @@ def main() -> int:
             commit = run(["git", "rev-parse", "HEAD"])
             print(f"当前提交已发布为 {tag_text(existing_version)}，不升级版本。")
             if args.dry_run:
-                print("dry-run：未补推 tag、未重跑或等待 npm workflow。")
+                print("dry-run：未补推 tag。")
                 return 0
-            ensure_github_cli()
             ensure_release_tags(existing_version, commit)
-            resume_npm_workflow(commit)
             return 0
 
         version = resolve_version(args.version)
         tags = resolve_release_tags(version)
         target = version_text(version)
         print(f"发布版本: {target}")
-        print(f"发布顺序: 全量提交 -> frontend package -> 推送分支 -> {' -> '.join(tags)}")
+        print(f"发布顺序: 后端测试 -> 版本提交 -> 推送分支 -> {' -> '.join(tags)}")
 
         if args.dry_run:
             print("dry-run：未修改文件、未提交、未推送。")
             return 0
 
-        ensure_github_cli()
-
-        update_package_versions(version)
+        update_project_version(version)
         run_backend_tests()
         commit_all_changes(version)
-        run_frontend_package()
         push_branch(branch)
-        commit = run(["git", "rev-parse", "HEAD"])
         for tag in tags:
             push_tag(tag)
-        wait_npm_workflow(commit)
         return 0
     except RuntimeError as err:
         print(str(err), file=sys.stderr)

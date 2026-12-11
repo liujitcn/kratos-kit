@@ -60,7 +60,7 @@ shop-admin
 3. 查询 kratos-admin 远端最新稳定 Backend tag，写入该版本，执行 `go mod tidy`（由 Backend 依赖解析匹配的 API 版本）和代码生成；
 4. 离线生成并校验 OpenAPI 多语言文档，生成 Wire、格式化并执行后端测试。
 
-生成环境需要 Go、Node.js、pnpm、make、Python 3（含 PyYAML）和 Perl。业务模块的三个前端 npm 包分别使用 `@<module>/admin-module`、`@<module>/uni-app-module`、`@<module>/taro-app-module`。生成项目包含 npm 发布工作流，后端静态资源位于 `backend/web`，运行期根密钥位于 `backend/data/root.key`。
+生成环境需要 Go、Node.js、pnpm、make、Python 3（含 PyYAML）和 Perl。业务模块的三个前端 npm 包分别使用 `@<module>/admin-module`、`@<module>/uni-app-module`、`@<module>/taro-app-module`。生成项目提供 `make tag` 统一发布根项目及 Backend tag，前端业务包为私有包，仅支持本地构建和打包，后端静态资源位于 `backend/web`，运行期根密钥位于 `backend/data/root.key`。
 
 每次创建项目都会查询 kratos-admin 远端最新稳定 Backend tag 和三个前端 CLI 的 npm latest 版本，单次版本查询有 20 秒超时。只有已确认的最新版本才可复用本地依赖缓存；无法确认远端最新版本时直接失败。任一阶段失败都会删除本次新建的未完成目录。命令会实时转发子命令输出，并每 10 秒打印一次仍在执行的状态。
 
@@ -72,6 +72,8 @@ make -C backend gen
 make -C backend test
 make -C frontend init
 make -C frontend check
+make tag DRY_RUN=1
+make tag VERSION=0.0.1
 ```
 
 生成器不会覆盖已有目标目录，也不会把调用方的 Go workspace 传给后端命令；后端子命令使用 `GOWORK=off`。

@@ -36,6 +36,16 @@ make -C frontend check
 
 具体配置位于 `backend/configs`。生产环境应替换示例密钥、数据库和缓存连接信息。
 
+## 版本发布
+
+```bash
+make tag DRY_RUN=1
+make tag VERSION=0.0.1
+make tag
+```
+
+`make tag` 更新 `backend/internal/const/app.go` 的 `Version`，检查国际化、执行后端测试，提交并推送默认分支以及 `vX.Y.Z`、`backend/vX.Y.Z` 两个 tag。不指定版本时依据已有 tag 自动递增，已发布的同一提交只补推缺失的 tag。Docker 镜像默认使用该后端版本作为 tag。前端业务包为私有包，仅支持本地构建和打包。
+
 ## 扩展业务模块
 
 新增模块时，在下列目录增加同名业务代码和资源：

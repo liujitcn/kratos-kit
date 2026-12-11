@@ -124,7 +124,6 @@ func createProjectWithOptions(options projectOptions, cwd string, initializer pr
 		"__FRONTEND_MODULE__":  modules[0],
 		"__MODULES__":          frontendModule,
 		"__MODULES_SPACE__":    strings.Join(modules, " "),
-		"__MODULES_PYTHON__":   "\"" + strings.Join(modules, "\", \"") + "\",",
 		"__DATABASE_NAME__":    projectPackageName(projectName),
 	}
 	err = renderTemplates(target, projectTemplateRoot, tokens)

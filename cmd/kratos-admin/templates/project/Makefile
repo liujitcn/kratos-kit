@@ -19,6 +19,7 @@ BACKEND_DIR ?= backend
 FRONTEND_DIR ?= frontend
 PYTHON ?= python3
 VERSION ?=
+DRY_RUN ?= 0
 
 # ===== 国际化参数 =====
 
@@ -51,7 +52,9 @@ DOCKER_CONTEXT ?= backend
 DOCKERFILE ?= backend/Dockerfile
 DOCKER_PLATFORM ?= linux/$(GOARCH)
 IMAGE ?= __PROJECT_NAME__
-TAG ?= latest
+PROJECT_VERSION_FILE ?= $(BACKEND_DIR)/internal/const/app.go
+PROJECT_VERSION := $(shell sed -n 's/^[[:space:]]*Version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$(PROJECT_VERSION_FILE)")
+TAG ?= $(PROJECT_VERSION)
 DOCKER_BUILD_ARGS ?=
 CONTAINER_NAME ?= __PROJECT_NAME__
 DOCKER_NETWORK ?= bridge
@@ -196,6 +199,7 @@ docker-config:
 
 # 构建三端静态资源、后端程序和 Docker 镜像。
 docker-build: docker-check
+	@test -n "$(TAG)" || (echo "无法从 $(PROJECT_VERSION_FILE) 读取 Docker 镜像版本，请检查 Version 定义或显式指定 TAG" && exit 1)
 	@test -f "$(DOCKERFILE)" || (echo "未找到 Dockerfile: $(DOCKERFILE)，请通过 DOCKERFILE 指定有效文件" && exit 1)
 	@$(MAKE) build-frontend
 	@$(MAKE) -C "$(BACKEND_DIR)" build \
@@ -206,6 +210,7 @@ docker-build: docker-check
 
 # 使用宿主机数据和配置目录启动容器。
 docker-run: docker-check docker-config
+	@test -n "$(TAG)" || (echo "无法从 $(PROJECT_VERSION_FILE) 读取 Docker 镜像版本，请检查 Version 定义或显式指定 TAG" && exit 1)
 	@"$(DOCKER)" image inspect "$(IMAGE):$(TAG)" >/dev/null 2>&1 || (echo "未找到 Docker 镜像: $(IMAGE):$(TAG)，请先执行 make docker-build" && exit 1)
 	@test -d "$(DOCKER_CONFIG_DIR)" || (echo "未找到宿主机配置目录: $(DOCKER_CONFIG_DIR)" && exit 1)
 	@mkdir -p "$(DOCKER_DATA_DIR)"
@@ -252,10 +257,11 @@ docker-stop: docker-check
 
 # ===== 发布 =====
 
-# 统一升级、提交、打包并发布 Backend 与前端 npm 包。
+# 统一升级、提交并发布根项目和 Backend tag。
 tag:
+	@$(MAKE) i18n-check
 	@$(MAKE) i18n-verify
-	@$(PYTHON) scripts/tag_release.py $(if $(strip $(VERSION)),--version "$(VERSION)",)
+	@$(PYTHON) scripts/tag_release.py $(if $(strip $(VERSION)),--version "$(VERSION)",) $(if $(filter 1,$(DRY_RUN)),--dry-run,)
 
 # ===== 帮助 =====
 
@@ -269,7 +275,7 @@ help:
 	@echo "  make build                        构建后端和三个前端宿主"
 	@echo "  make package                      生成后端压缩包和全部 npm 包"
 	@echo "  make docker-build                 构建 Docker 镜像"
-	@echo "  make tag VERSION=0.0.1            统一发布（会提交并推送）"
+	@echo "  make tag VERSION=0.0.1            发布根项目和 Backend tag（会提交并推送）"
 	@echo ""
 	@echo "可用目标:"
 	@awk '/^[a-zA-Z\-_0-9]+:/ { \
@@ -284,6 +290,7 @@ help:
 	@echo ""
 	@echo "常用参数（命令行使用 参数=值 覆盖）:"
 	@printf "  %-24s %s\n" "VERSION" "发布版本；为空时由发布脚本决定"
+	@printf "  %-24s %s\n" "DRY_RUN" "设为 1 时仅预览发布版本，不修改文件、不提交、不推送"
 	@printf "  %-24s %s\n" "GOOS / GOARCH" "后端和镜像目标平台，当前: $(GOOS) / $(GOARCH)"
 	@printf "  %-24s %s\n" "APP_ENV" "Docker 容器运行环境，当前: $(APP_ENV)"
 	@printf "  %-24s %s\n" "BINARY" "后端二进制输出，当前: $(BINARY)"

@@ -11,11 +11,25 @@ import (
 	"strings"
 )
 
-// adaptFrontend 修正独立前端 CLI 生成的包名、类型配置和发布脚本。
+// adaptFrontend 修正独立前端 CLI 生成的包名、类型配置，并移除 npm 发布能力。
 func adaptFrontend(root, businessModules string) error {
 	modules := strings.Split(businessModules, ",")
 	localPackage := regexp.MustCompile(`@local/[a-z][a-z0-9-]*`)
-	publishDefault := regexp.MustCompile(`(?m)^  set -- \[\[\[range \.Modules\]\]\].*$`)
+	publishTargets := regexp.MustCompile(`(?ms)^# ===== npm 发布 =====\n.*?^# ===== 帮助 =====`)
+	publishPhony := regexp.MustCompile(` \\\n\tpublish[^\n]*\n`)
+	publishOptions := regexp.MustCompile(`(?m)^(NPM_(REGISTRY|ACCESS|TAG|SKIP_GIT_CHECKS|PUBLISH_ENV)\b[^\n]*|\t@(echo|printf) [^\n]*(make publish|"NPM_(REGISTRY|ACCESS|TAG|SKIP_GIT_CHECKS)")[^\n]*)\n`)
+	publishDocs := strings.NewReplacer(
+		"independently publishable", "local",
+		"publishable module source", "packaged module source",
+		"npm publish directories", "local package directories",
+		"which can be published to npm and composed into different hosts", "which can be composed into different hosts locally",
+		", and npm publish settings", "",
+		"for npm publishing", "for local packaging",
+		"可以发布到 npm 后被不同宿主组合使用", "可以由本地宿主组合使用",
+		"和 npm 发布配置", "",
+		"npm 发布声明文件", "本地打包声明文件",
+		"npm 发布目录", "本地打包目录",
+	)
 	return filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
@@ -31,8 +45,13 @@ func adaptFrontend(root, businessModules string) error {
 			return err
 		}
 		relative = filepath.ToSlash(relative)
+		if relative == "scripts/publish_packages.sh" {
+			return os.Remove(path)
+		}
 		terminal, _, _ := strings.Cut(relative, "/")
-		if relative != "scripts/publish_packages.sh" && ((terminal != "uni-app" && terminal != "taro-app") || (entry.Name() != ".env.production-h5" && !slices.Contains([]string{".json", ".ts", ".mjs", ".md"}, filepath.Ext(path)))) {
+		modulePackage := strings.HasPrefix(relative, terminal+"/packages/modules/") && strings.HasSuffix(relative, "/package.json") && strings.Count(relative, "/") == 4
+		adminReadme := terminal == "admin" && entry.Name() == "README.md"
+		if relative != "Makefile" && !modulePackage && !adminReadme && ((terminal != "uni-app" && terminal != "taro-app") || (entry.Name() != ".env.production-h5" && !slices.Contains([]string{".json", ".ts", ".mjs", ".md"}, filepath.Ext(path)))) {
 			return nil
 		}
 		var raw []byte
@@ -41,11 +60,14 @@ func adaptFrontend(root, businessModules string) error {
 			return err
 		}
 		content := string(raw)
-		if relative == "scripts/publish_packages.sh" {
-			content = publishDefault.ReplaceAllStringFunc(content, func(string) string {
-				return "  echo \"请指定待发布的业务模块目录（例如 make -C frontend publish-only）\" >&2\n  exit 1"
-			})
-		} else {
+		if relative == "Makefile" {
+			// 前端 CLI 的已发布版本仍会生成旧的发布入口。
+			content = publishTargets.ReplaceAllString(content, "# ===== 帮助 =====")
+			content = publishPhony.ReplaceAllString(content, "\n")
+			content = publishOptions.ReplaceAllString(content, "")
+			content = strings.ReplaceAll(content, "# ===== npm 发布参数 =====", "# ===== npm 打包参数 =====")
+			content = strings.ReplaceAll(content, "NPM_PACK_DEST ?= dist/npm\n\n\n", "NPM_PACK_DEST ?= dist/npm\n\n")
+		} else if terminal != "admin" {
 			content = localPackage.ReplaceAllStringFunc(content, func(name string) string {
 				moduleName := strings.TrimPrefix(name, "@local/")
 				if slices.Contains(modules, moduleName) {
@@ -53,6 +75,25 @@ func adaptFrontend(root, businessModules string) error {
 				}
 				return name
 			})
+		}
+		if adminReadme {
+			content = publishDocs.Replace(content)
+		}
+		if modulePackage {
+			// 保持 exports 中条件的原始顺序，避免 default 覆盖 types。
+			var config map[string]json.RawMessage
+			err = json.Unmarshal([]byte(content), &config)
+			if err != nil {
+				return err
+			}
+			config["private"] = json.RawMessage("true")
+			delete(config, "publishConfig")
+			var rawJSON []byte
+			rawJSON, err = json.MarshalIndent(config, "", "  ")
+			if err != nil {
+				return err
+			}
+			content = string(rawJSON) + "\n"
 		}
 		switch relative {
 		case "uni-app/.env.production-h5", "taro-app/.env.production-h5":
