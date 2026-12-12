@@ -18,6 +18,7 @@
 │   ├── uni-app
 │   └── taro-app
 ├── scripts
+├── AGENTS.md
 ├── Makefile
 └── README.md
 ```
@@ -56,7 +57,8 @@ backend/internal/{biz,data,service,server,task}/<module>
 backend/internal/module
 backend/internal/i18n/assets
 backend/internal/openapi/assets
-backend/migration/assets/v0.0.1/mysql
 ```
+
+数据库迁移遵循根目录 `AGENTS.md`：按执行依赖顺序将新增 SQL 追加到对应的已有脚本末尾，不为新模块单独创建迁移文件。
 
 完成 Proto、代码生成、模型注册、迁移和前端 RPC 后，执行 `make -C backend gen`、`make -C backend test` 和 `make -C frontend check`。
