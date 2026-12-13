@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-// adaptFrontend 修正独立前端 CLI 生成的包名、类型配置，并移除 npm 发布能力。
+// adaptFrontend 适配三端业务包名、导出检查和类型配置，并移除 npm 发布能力。
 func adaptFrontend(root, businessModules string) error {
 	modules := strings.Split(businessModules, ",")
 	localPackage := regexp.MustCompile(`@local/[a-z][a-z0-9-]*`)
@@ -96,6 +96,15 @@ func adaptFrontend(root, businessModules string) error {
 			content = string(rawJSON) + "\n"
 		}
 		switch relative {
+		case "uni-app/scripts/check-package-exports.mjs", "taro-app/scripts/check-package-exports.mjs":
+			// @local/system 改名后，已注册的包入口仍走 exports 校验，私有别名继续拦截。
+			if slices.Contains(modules, "system") {
+				content = strings.Replace(content, "if (specifier.startsWith('@system/') && !isWithin(sourceFile, systemRoot))", `if (
+      specifier.startsWith('@system/') &&
+      packages.get(specifier)?.packageRoot !== systemRoot &&
+      !isWithin(sourceFile, systemRoot)
+    )`, 1)
+			}
 		case "uni-app/.env.production-h5", "taro-app/.env.production-h5":
 			content = strings.ReplaceAll(content, "VITE_APP_BASE_PATH=/app/", "VITE_APP_BASE_PATH=/"+terminal+"/")
 		case "uni-app/apps/uni-app/vite.config.ts":

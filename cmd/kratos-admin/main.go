@@ -80,11 +80,11 @@ func run(args []string, output io.Writer) error {
 	return err
 }
 
-// printHelp 输出项目名、仓库路径和模块覆盖参数的命令帮助。
+// printHelp 说明项目路径、本地业务模块和管理端默认加载的官方模块。
 func printHelp(output io.Writer) {
 	_, _ = fmt.Fprintf(
 		output,
-		"%s\n\n用法:\n  %s create <project|repository-path> [--module <go-module>] [--modules <name[,name...]>]\n\n业务 module 默认 system，可用 --modules system,order 指定多个模块，Go module 默认使用仓库路径/backend。\n\n示例:\n  %s create shop-admin\n  %s create github.com/example/test\n",
+		"%s\n\n用法:\n  %s create <project|repository-path> [--module <go-module>] [--modules <name[,name...]>]\n\n本地业务模块默认 system，可用 --modules system,order 指定多个模块。Go module 默认使用仓库路径/backend。\n管理端默认加载 RAG 知识库和 BI 分析，无需在 --modules 中指定 rag、bi。\n\n示例:\n  %s create shop-admin\n  %s create github.com/example/test\n",
 		"创建包含前后端和 Admin 能力的完整项目，前端通过管理端、uni-app 和 Taro CLI 生成。",
 		commandName,
 		commandName,

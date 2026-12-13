@@ -22,10 +22,12 @@ kratos-admin create shop-admin --modules system,order
 | --- | --- |
 | `create <project>` | 必填。项目名或包含路径的项目标识；目标目录已存在时拒绝覆盖。 |
 | `--module` | 覆盖生成后端的 Go module 路径，默认使用项目路径加 `/backend`。 |
-| `--modules` | 业务模块清单，逗号分隔；可重复指定，默认是 `system`。 |
+| `--modules` | 本地业务模块清单，逗号分隔；可重复指定，默认是 `system`。 |
 | `--frontend-module` | `--modules` 的兼容名称。 |
 
 业务模块名必须以小写字母开头，只能包含小写字母、数字和连字符，不能重复，也不能使用 `core`。
+
+管理端默认加载 RAG 知识库（`@liujitcn/kratos-admin-rag`）和 BI 分析（`@liujitcn/kratos-admin-bi`），后端服务由 Admin Backend 提供。`--modules` 中的 `rag`、`bi` 不会生成同名本地模块，也不会传给 uni-app 和 Taro。只指定这两个名称中的一个或两个时，本地业务模块仍为 `system`。
 
 ## 生成结构
 

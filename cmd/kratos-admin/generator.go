@@ -239,7 +239,7 @@ func initializeProject(target, frontendModule string) error {
 	return initializeProjectWithRunner(target, frontendModule, runProjectCommandInDirectory, projectDependencyResolver{backend: resolveBackendDependency, frontend: resolveFrontendVersion})
 }
 
-// initializeProjectWithRunner 按发布版本复用缓存，输出阶段进度并执行生成及验证命令。
+// initializeProjectWithRunner 按发布版本生成三端前端，装配管理端内置模块并验证后端。
 func initializeProjectWithRunner(target, frontendModule string, runner projectCommandRunner, resolve projectDependencyResolver) error {
 	var err error
 	for _, cli := range frontendCLIs {
@@ -254,6 +254,9 @@ func initializeProjectWithRunner(target, frontendModule string, runner projectCo
 		args := []string{"--config.@liujitcn:registry=https://registry.npmjs.org/", "dlx", cli.packageName + "@" + version, "create", filepath.Join(target, "frontend", cli.name), "--kratos-project"}
 		for moduleName := range strings.SplitSeq(frontendModule, ",") {
 			args = append(args, "--module", moduleName)
+		}
+		if cli.name == "admin" {
+			args = append(args, "--with", strings.Join(adminAdditionalModules, ","))
 		}
 		err = runner(target, ".", "pnpm", args...)
 		if err != nil {

@@ -1,6 +1,8 @@
 # __PROJECT_NAME__
 
-这是由 `kratos-admin` 生成的项目模板。模板包含一个后端 Go module、三个前端目录、共享脚本、配置、迁移和根 Makefile；业务模块清单为 `__MODULES__`。
+这是由 `kratos-admin` 生成的项目模板。模板包含一个后端 Go module、三个前端目录、共享脚本、配置、迁移和根 Makefile；本地业务模块清单为 `__MODULES__`。
+
+管理端通过官方 npm 包加载 RAG 知识库和 BI 分析，模块注册见 `frontend/admin/apps/admin/src/module-manifest.ts`。对应服务由 Admin Backend 提供，无需创建同名本地模块。
 
 ## 目录
 
