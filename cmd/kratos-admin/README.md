@@ -50,7 +50,7 @@ shop-admin
 └── README.md
 ```
 
-模板会为每个业务模块展开 Proto、Biz、Service、Server、Task 和前端模块目录；空目录通过 `.gitkeep` 保留。后端保持一个 Go module，服务入口、生成代码和业务代码共享同一 module。
+模板会为每个业务模块展开 Proto、Biz、Service、Server、Task 和前端模块目录。空目录仅在本地创建，不保留占位文件。后端保持一个 Go module，服务入口、生成代码和业务代码共享同一 module。
 
 各业务模块的管理端和应用端均包含 `Services` 注册骨架，由项目模块统一接入 HTTP、gRPC 和 MCP。管理端代码生成器可直接追加单表服务，内部 Wire 从 Core 宿主接收共享的 BaseCase 和数据库客户端。
 
@@ -61,7 +61,7 @@ shop-admin
 1. 创建目录并渲染内置模板；
 2. 使用三个前端 CLI 初始化 `frontend/admin`、`frontend/uni-app` 和 `frontend/taro-app`，适配业务模块包名与 uni-app 类型配置；
 3. 查询 kratos-admin 远端最新稳定 Backend tag，写入该版本，执行 `go mod tidy`（由 Backend 依赖解析匹配的 API 版本）和代码生成；
-4. 离线生成并校验 OpenAPI 多语言文档，生成 Wire、格式化并执行后端测试。
+4. 离线生成并校验 OpenAPI 多语言文档，生成 Wire 后再次执行 `go mod tidy`，再格式化并测试后端。
 
 生成环境需要 Go、Node.js、pnpm、make、Python 3（含 PyYAML）和 Perl。业务模块的三个前端 npm 包分别使用 `@<module>/admin-module`、`@<module>/uni-app-module`、`@<module>/taro-app-module`。生成项目提供 `make tag` 统一发布根项目及 Backend tag，前端业务包为私有包，仅支持本地构建和打包，后端静态资源位于 `backend/web`，运行期根密钥位于 `backend/data/root.key`。
 

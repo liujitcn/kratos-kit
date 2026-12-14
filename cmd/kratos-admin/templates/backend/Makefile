@@ -196,8 +196,9 @@ gen:
 
 # ===== 运行与构建 =====
 
-# 直接启动服务，不执行代码生成。
+# Git 不跟踪运行目录，首次启动前为本地根密钥准备目录。
 run-only:
+	@mkdir -p data
 	@go run "$(SERVER_PACKAGE)" -c "$(CONF)" -e "$(APP_ENV)" $(RUN_ARGS)
 
 # 刷新接口、OpenAPI 和 Wire 后运行服务。

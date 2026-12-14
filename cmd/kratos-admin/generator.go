@@ -25,6 +25,7 @@ const (
 var projectDirectories = []string{
 	"backend/api/proto",
 	"backend/api/gen/go",
+	"backend/data",
 	"backend/internal/data/gen",
 	"backend/internal/service",
 	"backend/internal/server",
@@ -142,23 +143,10 @@ func createProjectWithOptions(options projectOptions, cwd string, initializer pr
 	for _, directoryTemplate := range projectDirectories {
 		for _, moduleName := range modules {
 			tokens["__FRONTEND_MODULE__"] = moduleName
-			directory := directoryTemplate
-			directory = replaceTokens(directory, tokens)
-			path := filepath.Join(target, filepath.FromSlash(directory))
-			err = os.MkdirAll(path, 0o755)
+			directory := replaceTokens(directoryTemplate, tokens)
+			err = os.MkdirAll(filepath.Join(target, filepath.FromSlash(directory)), 0o755)
 			if err != nil {
 				return "", fmt.Errorf("创建项目目录 %s: %w", directory, err)
-			}
-			var entries []os.DirEntry
-			entries, err = os.ReadDir(path)
-			if err != nil {
-				return "", err
-			}
-			if len(entries) == 0 {
-				err = os.WriteFile(filepath.Join(path, ".gitkeep"), nil, 0o644)
-				if err != nil {
-					return "", err
-				}
 			}
 		}
 	}
@@ -301,6 +289,11 @@ func initializeProjectWithRunner(target, frontendModule string, runner projectCo
 		if err != nil {
 			return err
 		}
+	}
+	// Wire 生成的启动入口会直接导入原先由 Admin 间接引入的模块。
+	err = runner(backendTarget, ".", "go", "mod", "tidy")
+	if err != nil {
+		return err
 	}
 	err = runner(backendTarget, ".", "go", "fmt", "./...")
 	if err != nil {

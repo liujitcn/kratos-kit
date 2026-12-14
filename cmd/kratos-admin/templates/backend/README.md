@@ -22,7 +22,9 @@ make init
 make run-only
 ```
 
-配置文件位于 `configs`。运行前准备数据库、缓存和密钥服务，并通过环境变量或 Secret Manager 注入敏感凭据。
+配置文件位于 `configs`。运行前准备数据库和缓存。默认本地密钥保存在 `data/root.key`，`make run-only` 会创建所需目录。生产环境请通过环境变量或 Secret Manager 注入敏感凭据。
+
+`internal/cmd/server/main.go` 注册 MySQL 和 PostgreSQL 驱动，默认使用 MySQL。需要服务注册时，在 `configs/registry.yaml` 中将 `registry.type` 设为 `consul` 并配置连接地址。启动失败时，入口会记录错误和堆栈。默认 Zap 日志文件为 `logs/info.log`。
 
 ## 开发命令
 

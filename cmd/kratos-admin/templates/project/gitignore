@@ -66,14 +66,27 @@ service_tmp/
 /backend/runtime/
 /backend/configs/root.key
 /backend/root.key
+/backend/migration/assets/v0.0.1/mysql/base_ai.up.sql
 /gorse/data/
 
 node_modules/
 .pnpm-store/
 *.tgz
 .turbo/
+
+# AI 开发工具和本地产物
 .workbuddy/
-/docs/superpowers/
+.claude/
+.zcode/
+.superpowers/
+.codex-workflow/
+.mimosa/
+/.openidea/
+superpowers/
+audit/
+gui-test-screenshots/
+plans/
+prototypes/
 
 __pycache__/
 *.pyc

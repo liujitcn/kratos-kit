@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-// adaptFrontend 适配三端业务包名、导出检查和类型配置，并移除 npm 发布能力。
+// adaptFrontend 适配三端业务包名、导出检查和类型配置，移除目录占位文件和 npm 发布能力。
 func adaptFrontend(root, businessModules string) error {
 	modules := strings.Split(businessModules, ",")
 	localPackage := regexp.MustCompile(`@local/[a-z][a-z0-9-]*`)
@@ -45,7 +45,8 @@ func adaptFrontend(root, businessModules string) error {
 			return err
 		}
 		relative = filepath.ToSlash(relative)
-		if relative == "scripts/publish_packages.sh" {
+		// 三端 CLI 会为业务模块写入占位文件，保留目录供后续生成代码。
+		if entry.Name() == ".gitkeep" || relative == "scripts/publish_packages.sh" {
 			return os.Remove(path)
 		}
 		terminal, _, _ := strings.Cut(relative, "/")

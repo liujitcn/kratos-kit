@@ -2,6 +2,9 @@ module __MODULE_PATH__
 
 go 1.27.0
 
+// Tcl v1.15.3 的 Linux 代码依赖旧版 Xioctl 和 Xpthread_join 签名，使用它声明的 libc 版本。
+replace modernc.org/libc v1.83.0 => modernc.org/libc v1.22.6
+
 require (
 	github.com/go-kratos/kratos/v3 v3.0.0
 	github.com/google/wire v0.7.0
@@ -9,6 +12,8 @@ require (
 	github.com/liujitcn/kratos-kit/api v0.0.32
 	github.com/liujitcn/kratos-kit/bootstrap v0.0.23
 	github.com/liujitcn/kratos-kit/database/gorm/driver/mysql v0.0.17
+	github.com/liujitcn/kratos-kit/database/gorm/driver/postgres v0.0.27
 	github.com/liujitcn/kratos-kit/logger/zap v0.0.17
+	github.com/liujitcn/kratos-kit/registry/consul v0.0.14
 	github.com/liujitcn/kratos-kit/transport/mcp v0.0.14
 )
