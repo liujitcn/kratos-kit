@@ -18,8 +18,9 @@ import (
 )
 
 const (
-	projectTemplateRoot = "templates/project"
-	backendTemplateRoot = "templates/backend"
+	projectTemplateRoot  = "templates/project"
+	backendTemplateRoot  = "templates/backend"
+	frontendTemplateRoot = "templates/frontend"
 )
 
 var projectDirectories = []string{
@@ -67,7 +68,7 @@ type projectOptions struct {
 	frontendModule string
 }
 
-// createProjectWithOptions 推导项目模块名称，输出模板阶段进度并创建完整项目。
+// createProjectWithOptions 创建项目骨架，初始化各端后再写入前端开发规则。
 func createProjectWithOptions(options projectOptions, cwd string, initializer projectInitializer) (target string, err error) {
 	projectName := path.Base(filepath.Clean(options.projectName))
 	if projectName == "." || projectName == "/" || projectName == "" {
@@ -150,11 +151,17 @@ func createProjectWithOptions(options projectOptions, cwd string, initializer pr
 			}
 		}
 	}
-	err = os.MkdirAll(filepath.Join(target, "frontend"), 0o755)
+	frontendTarget := filepath.Join(target, "frontend")
+	err = os.MkdirAll(frontendTarget, 0o755)
 	if err != nil {
 		return "", fmt.Errorf("创建前端目录: %w", err)
 	}
 	err = initializer(target, frontendModule)
+	if err != nil {
+		return "", err
+	}
+	// 三端 CLI 都要求目标目录尚不存在，提前渲染端内规则会阻止创建工作区。
+	err = renderTemplates(frontendTarget, frontendTemplateRoot, tokens)
 	if err != nil {
 		return "", err
 	}

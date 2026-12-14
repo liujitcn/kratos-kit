@@ -165,6 +165,8 @@ go install ./cmd/kratos-admin
 
 生成的项目保留本地空目录，不写入 `.gitkeep`。后端入口注册 MySQL、PostgreSQL、Zap 和 Consul，默认使用 MySQL。首次克隆后执行 `make -C backend run-only` 会自动创建本地密钥目录 `backend/data`。
 
+新项目在根目录、`backend`、`frontend` 以及 `frontend` 下的 `admin`、`uni-app`、`taro-app` 各生成一份 `AGENTS.md`。从根目录开始按改动范围阅读，具体分工见 [CLI 项目开发规则](cmd/kratos-admin/README.md#项目开发规则)。
+
 每个业务模块的管理端和应用端提供 `Services` 注册骨架，统一接入 HTTP、gRPC 和 MCP；内部 Wire 从 Core 宿主接收共享的 `BaseCase` 和数据库客户端，并接入项目访问生命周期。
 
 ## 验证

@@ -9,6 +9,7 @@
 ```text
 .
 ├── backend
+│   ├── AGENTS.md
 │   ├── api/proto
 │   ├── internal/{biz,data,service,server,task,module}
 │   ├── configs
@@ -16,9 +17,10 @@
 │   ├── scripts
 │   └── Makefile
 ├── frontend
-│   ├── admin
-│   ├── uni-app
-│   └── taro-app
+│   ├── AGENTS.md
+│   ├── admin/AGENTS.md
+│   ├── uni-app/AGENTS.md
+│   └── taro-app/AGENTS.md
 ├── scripts
 ├── AGENTS.md
 ├── Makefile
@@ -51,6 +53,8 @@ make tag
 
 ## 扩展业务模块
 
+开发前先读[项目规则](AGENTS.md)，再按改动范围查阅[后端规则](backend/AGENTS.md)、[前端通用规则](frontend/AGENTS.md) 以及相应端的 `AGENTS.md`。首个业务页面可直接参考官方模块中的页面和请求封装。
+
 新增模块时，在下列目录增加同名业务代码和资源：
 
 ```text
@@ -61,6 +65,6 @@ backend/internal/i18n/assets
 backend/internal/openapi/assets
 ```
 
-数据库迁移遵循根目录 `AGENTS.md`：按执行依赖顺序将新增 SQL 追加到对应的已有脚本末尾，不为新模块单独创建迁移文件。
+数据库迁移遵循 `backend/AGENTS.md`，按执行依赖顺序将新增 SQL 追加到对应的已有脚本末尾，不为新模块单独创建迁移文件。
 
 完成 Proto、代码生成、模型注册、迁移和前端 RPC 后，执行 `make -C backend gen`、`make -C backend test` 和 `make -C frontend check`。
