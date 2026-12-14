@@ -167,6 +167,8 @@ go install ./cmd/kratos-admin
 
 新项目在根目录、`backend`、`frontend` 以及 `frontend` 下的 `admin`、`uni-app`、`taro-app` 各生成一份 `AGENTS.md`。从根目录开始按改动范围阅读，具体分工见 [CLI 项目开发规则](cmd/kratos-admin/README.md#项目开发规则)。
 
+扩展已有 Biz Case 时，将构造函数和所有接收者方法写在 Case 定义文件中。需要独立维护的逻辑按职责提取到子包，详见[后端规则模板](cmd/kratos-admin/templates/backend/AGENTS.md#biz-根目录与-case-拆分)。
+
 每个业务模块的管理端和应用端提供 `Services` 注册骨架，统一接入 HTTP、gRPC 和 MCP；内部 Wire 从 Core 宿主接收共享的 `BaseCase` 和数据库客户端，并接入项目访问生命周期。
 
 ## 验证

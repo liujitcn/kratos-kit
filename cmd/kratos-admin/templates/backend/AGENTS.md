@@ -15,8 +15,12 @@
 ### Biz 根目录与 Case 拆分
 
 - `internal/biz/<module>/<端>` 根目录的业务代码只允许两类 Case。一类是与 Proto `XxxService` 一一对应的主 `XxxCase`，另一类是与单张表及其生成的 Repository 一一对应的基础数据 Case。`init.go` 只负责依赖注册。
-- 每个 Case 的定义、构造函数、业务逻辑和私有方法集中在同一个 Case 文件中。Case 嵌入 `*biz.BaseCase`，负责事务、租户、权限、状态和业务错误分类。通过 data 层生成的 Repository、`Query(ctx)` 和类型化 `QueryOption` 查询，禁止拼接运行时 SQL。DTO 放同模块 `dto` 目录。
-- 确需提取逻辑或拆分文件时，按业务职责创建或复用子目录，将提取的函数和类型放入独立 Go 子包，由原 Case 调用。例如订单计价逻辑从 `order.go` 提取到 `pricing/calculate.go`，禁止在根目录平铺 `order_pricing.go`、`helper.go` 或另建无 Service、无表 Repository 对应的 Case。
+- Case 嵌入 `*biz.BaseCase`，负责事务、租户、权限、状态和业务错误分类。通过 data 层生成的 Repository、`Query(ctx)` 和类型化 `QueryOption` 查询，禁止拼接运行时 SQL。DTO 放同模块 `dto` 目录。
+- **一个 Case 只允许一个实现文件。** 修改前在当前 Go 包定位 `type XxxCase struct` 所在文件。构造函数、业务逻辑、专用辅助函数及所有以 `XxxCase` 或 `*XxxCase` 为接收者的公开、私有方法都写在该文件。
+- 扩展已有 Case 时，禁止在同包另建文件或向历史拆分文件追加方法。修改散落在其他文件中的方法时，将该方法移回定义文件。交付前按接收者逐一核对本次新增或修改的方法。
+- 例如 `OrderCase` 定义在 `order.go` 时，计价方法也写在 `order.go`，不得另建 `order_pricing.go`。独立计价逻辑可放在 `pricing/calculate.go`。
+- 确需拆分时，按业务职责创建或复用子目录，将独立逻辑提取为 Go 子包中的函数或独立类型，由原 Case 调用。原 Case 的方法仍留在定义文件，禁止在根目录平铺辅助文件。
+- 项目允许保留测试时，同一 Case 的测试只放在对应的 `<name>_test.go`，禁止按功能另建测试文件或在测试文件中给原 Case 增加方法。
 
 ## 数据库迁移脚本
 
