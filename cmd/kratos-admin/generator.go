@@ -236,31 +236,10 @@ func initializeProject(target, frontendModule string) error {
 
 // initializeProjectWithRunner 按发布版本生成三端前端，装配管理端内置模块并验证后端。
 func initializeProjectWithRunner(target, frontendModule string, runner projectCommandRunner, resolve projectDependencyResolver) error {
-	var err error
-	for _, cli := range frontendCLIs {
-		projectProgress.Printf("[2/4] 生成 %s 前端（业务 module：%s）", cli.name, frontendModule)
-		var version string
-		version, err = resolve.frontend(cli.packageName)
-		if err != nil {
-			return err
-		}
-		projectProgress.Printf("使用 %s CLI %s，复用 pnpm 可用缓存", cli.name, version)
-		// 精确版本隔离不同发布的 CLI 缓存，不再强制清空 dlx 缓存。
-		args := []string{"--config.@liujitcn:registry=https://registry.npmjs.org/", "dlx", cli.packageName + "@" + version, "create", filepath.Join(target, "frontend", cli.name), "--kratos-project"}
-		for moduleName := range strings.SplitSeq(frontendModule, ",") {
-			args = append(args, "--module", moduleName)
-		}
-		if cli.name == "admin" {
-			args = append(args, "--with", strings.Join(adminAdditionalModules, ","))
-		}
-		err = runner(target, ".", "pnpm", args...)
-		if err != nil {
-			return fmt.Errorf("生成 %s 前端失败: %w", cli.name, err)
-		}
-	}
-	err = adaptFrontend(filepath.Join(target, "frontend"), frontendModule)
+	projectProgress.Printf("[2/4] 初始化三端前端")
+	err := initializeFrontend(target, frontendModule, runner, resolve.frontend)
 	if err != nil {
-		return fmt.Errorf("适配前端模板失败: %w", err)
+		return err
 	}
 	backendTarget := filepath.Join(target, "backend")
 	projectProgress.Printf("[3/4] 对比 Backend 发布 tag 与本地 Go 模块缓存")
@@ -309,6 +288,37 @@ func initializeProjectWithRunner(target, frontendModule string, runner projectCo
 	err = runner(backendTarget, ".", "go", "test", "./...")
 	if err != nil {
 		return err
+	}
+	return nil
+}
+
+// initializeFrontend 使用指定版本的三端 CLI 渲染业务模块和宿主注册文件。
+func initializeFrontend(target, frontendModule string, runner projectCommandRunner, resolve func(string) (string, error)) error {
+	var err error
+	for _, cli := range frontendCLIs {
+		projectProgress.Printf("生成 %s 前端（业务 module：%s）", cli.name, frontendModule)
+		var version string
+		version, err = resolve(cli.packageName)
+		if err != nil {
+			return err
+		}
+		projectProgress.Printf("使用 %s CLI %s，复用 pnpm 可用缓存", cli.name, version)
+		// 精确版本隔离不同发布的 CLI 缓存，不再强制清空 dlx 缓存。
+		args := []string{"--config.@liujitcn:registry=https://registry.npmjs.org/", "dlx", cli.packageName + "@" + version, "create", filepath.Join(target, "frontend", cli.name), "--kratos-project"}
+		for moduleName := range strings.SplitSeq(frontendModule, ",") {
+			args = append(args, "--module", moduleName)
+		}
+		if cli.name == "admin" {
+			args = append(args, "--with", strings.Join(adminAdditionalModules, ","))
+		}
+		err = runner(target, ".", "pnpm", args...)
+		if err != nil {
+			return fmt.Errorf("生成 %s 前端失败: %w", cli.name, err)
+		}
+	}
+	err = adaptFrontend(filepath.Join(target, "frontend"), frontendModule)
+	if err != nil {
+		return fmt.Errorf("适配前端模板失败: %w", err)
 	}
 	return nil
 }

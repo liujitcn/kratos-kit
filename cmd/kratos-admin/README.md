@@ -1,6 +1,6 @@
 # kratos-admin
 
-`kratos-admin` 是仓库内的项目生成命令。它从内置模板创建一个包含后端、三端前端目录、配置、迁移、脚本和 Makefile 的新项目，并在生成阶段初始化前端和验证后端。
+`kratos-admin` 可以创建项目，也可以向已有项目追加本地业务模块。它从内置模板创建一个包含后端、三端前端目录、配置、迁移、脚本和 Makefile 的新项目，并在生成阶段初始化前端和验证后端。
 
 ## 安装
 
@@ -28,6 +28,23 @@ kratos-admin create shop-admin --modules system,order
 业务模块名必须以小写字母开头，只能包含小写字母、数字和连字符，不能重复，也不能使用 `core`。
 
 管理端默认加载 RAG 知识库（`@liujitcn/kratos-admin-rag`）和 BI 分析（`@liujitcn/kratos-admin-bi`），后端服务由 Admin Backend 提供。`--modules` 中的 `rag`、`bi` 不会生成同名本地模块，也不会传给 uni-app 和 Taro。只指定这两个名称中的一个或两个时，本地业务模块仍为 `system`。
+
+## 为已有项目追加模块
+
+在 `create` 生成的项目根目录执行。已有 `system` 时，下面的命令会依次追加 `order`、`product` 和 `order-item`。
+
+```bash
+cd shop-admin
+kratos-admin add module order
+kratos-admin add module product,order-item
+make -C frontend init CI=false
+```
+
+命令从 `backend/go.mod` 读取 Go module，从 `frontend/Makefile` 的 `BUSINESS_MODULES` 读取模块顺序。三端使用各自宿主 `package.json` 中 `@liujitcn/kratos-*-core` 声明的版本（如 `^0.1.29` 对应 `0.1.29`）调用配套 CLI。需要 Go、Node.js、pnpm 和 Git，首次使用时可能需要联网下载对应工具。
+
+- 后端新增 Proto 目录、三端 Buf 配置、Biz、Service 和 Server 骨架，更新 ProviderSet 和协议模块清单，并重新生成内部 Wire 注入器。
+- 前端新增管理端、uni-app、Taro 的本地包，更新宿主依赖、模块清单、构建配置和 Makefile。命令不安装依赖，追加完成后用上面的 `make` 命令同步工作区和锁文件。
+- 不允许重复模块、`core`、`rag`、`bi`、`kratos-admin` 或转换后为 Go 关键字的包名。目标已存在或注册文件无法自动合并时停止，Wire 执行失败时回滚本次变更。已修改的 README 保留原文。
 
 ## 生成结构
 
@@ -58,7 +75,7 @@ shop-admin
 
 ## 生成阶段
 
-命令按四个阶段执行：
+`create` 按四个阶段执行：
 
 1. 创建目录并渲染内置模板；
 2. 使用三个前端 CLI 初始化 `frontend/admin`、`frontend/uni-app` 和 `frontend/taro-app`，适配业务模块包名与 uni-app 类型配置；

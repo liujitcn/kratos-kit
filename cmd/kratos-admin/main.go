@@ -5,11 +5,12 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 )
 
 const commandName = "kratos-admin"
 
-// main 解析命令行并执行后端项目生成。
+// main 执行项目创建或业务模块追加命令。
 func main() {
 	err := run(os.Args[1:], os.Stdout)
 	if err != nil {
@@ -18,18 +19,30 @@ func main() {
 	}
 }
 
-// run 解析项目路径与可重复指定的业务模块清单，生成完整前后端项目。
+// run 分发项目创建和业务模块追加命令。
 func run(args []string, output io.Writer) error {
-	if len(args) == 0 ||
-		args[0] == "help" ||
-		args[0] == "--help" ||
-		args[0] == "-h" ||
-		(len(args) == 2 && args[0] == "create" && (args[1] == "--help" || args[1] == "-h")) {
+	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" ||
+		((args[0] == "create" || args[0] == "add") && (args[len(args)-1] == "--help" || args[len(args)-1] == "-h")) {
 		printHelp(output)
 		return nil
 	}
-	if args[0] != "create" {
+	if args[0] != "create" && args[0] != "add" {
 		return fmt.Errorf("不支持的命令: %s", args[0])
+	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		return fmt.Errorf("获取当前目录: %w", err)
+	}
+	if args[0] == "add" {
+		if len(args) != 3 || args[1] != "module" || args[2] == "" {
+			return fmt.Errorf("用法: %s add module <name[,name...]>", commandName)
+		}
+		err = addBusinessModules(cwd, strings.Split(args[2], ","), runProjectCommandInDirectory)
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Fprintf(output, "已添加业务模块: %s\n请运行 make -C frontend init CI=false 更新前端依赖和锁文件。\n", args[2])
+		return err
 	}
 	if len(args) < 2 {
 		return fmt.Errorf("%s", usageText())
@@ -50,7 +63,7 @@ func run(args []string, output io.Writer) error {
 	}
 	flags.Func("frontend-module", "业务模块名，默认 system；支持逗号分隔或重复指定", addModules)
 	flags.Func("modules", "业务模块名，默认 system；支持逗号分隔或重复指定", addModules)
-	err := flags.Parse(args[2:])
+	err = flags.Parse(args[2:])
 	if err != nil {
 		return err
 	}
@@ -58,11 +71,6 @@ func run(args []string, output io.Writer) error {
 		return fmt.Errorf("create 只接受项目名、--module、--modules 和 --frontend-module 参数")
 	}
 
-	var cwd string
-	cwd, err = os.Getwd()
-	if err != nil {
-		return fmt.Errorf("获取当前目录: %w", err)
-	}
 	var target string
 	target, err = createProjectWithOptions(
 		projectOptions{
@@ -80,19 +88,23 @@ func run(args []string, output io.Writer) error {
 	return err
 }
 
-// printHelp 说明项目路径、本地业务模块和管理端默认加载的官方模块。
+// printHelp 说明项目创建、业务模块追加及管理端内置模块。
 func printHelp(output io.Writer) {
-	_, _ = fmt.Fprintf(
-		output,
-		"%s\n\n用法:\n  %s create <project|repository-path> [--module <go-module>] [--modules <name[,name...]>]\n\n本地业务模块默认 system，可用 --modules system,order 指定多个模块。Go module 默认使用仓库路径/backend。\n管理端默认加载 RAG 知识库和 BI 分析，无需在 --modules 中指定 rag、bi。\n\n示例:\n  %s create shop-admin\n  %s create github.com/example/test\n",
-		"创建包含前后端和 Admin 能力的完整项目，前端通过管理端、uni-app 和 Taro CLI 生成。",
-		commandName,
-		commandName,
-		commandName,
-	)
+	_, _ = fmt.Fprintf(output, `%s
+      %s add module <name[,name...]>
+
+创建项目默认使用 system，Go module 默认使用仓库路径/backend。
+在已有项目根目录追加模块，保留原有模块顺序。管理端默认加载 rag 和 bi。
+
+示例:
+  %s create shop-admin
+  cd shop-admin
+  %s add module order
+  %s add module product,order-item
+`, usageText(), commandName, commandName, commandName, commandName)
 }
 
-// usageText 返回支持项目名或仓库路径的简短用法。
+// usageText 返回项目创建命令的简短用法。
 func usageText() string {
 	return "用法: " + commandName + " create <project|repository-path> [--module <go-module>] [--modules <name[,name...]>]"
 }
