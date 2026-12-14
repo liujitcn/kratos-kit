@@ -44,7 +44,8 @@ make -C frontend init CI=false
 
 - 后端新增 Proto 目录、三端 Buf 配置、Biz、Service 和 Server 骨架，更新 ProviderSet 和协议模块清单，并重新生成内部 Wire 注入器。
 - 前端新增管理端、uni-app、Taro 的本地包，更新宿主依赖、模块清单、构建配置和 Makefile。命令不安装依赖，追加完成后用上面的 `make` 命令同步工作区和锁文件。
-- 不允许重复模块、`core`、`rag`、`bi`、`kratos-admin` 或转换后为 Go 关键字的包名。目标已存在或注册文件无法自动合并时停止，Wire 执行失败时回滚本次变更。已修改的 README 保留原文。
+- 不允许重复模块、`core`、`rag`、`bi`、`kratos-admin` 或转换后为 Go 关键字的包名。目标已存在或注册文件无法自动合并时停止，Wire 执行失败时还原注册文件，撤销新增模块并清理本次创建且仍为空的父目录。已修改的 README 保留原文。
+- 合并后端 `init.go` 时，如果宿主已直接导入原有模块，命令会沿用该导入方式，保留自定义注册内容供合并检查。
 
 ## 生成结构
 

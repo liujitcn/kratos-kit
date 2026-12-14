@@ -196,6 +196,20 @@ func mergeModuleRegistrations(root *os.Root, before, after string) ([]moduleChan
 		if err != nil {
 			return nil, err
 		}
+		if strings.HasSuffix(path, "/init.go") && !bytes.Equal(original, base) {
+			// 项目格式化会去掉冗余包别名，先让两份临时模板沿用宿主的导入方式。
+			base, next = alignProviderImports(original, base, next)
+			if !bytes.Equal(original, base) {
+				err = os.WriteFile(filepath.Join(before, path), base, 0o644)
+				if err != nil {
+					return nil, err
+				}
+				err = os.WriteFile(filepath.Join(after, path), next, 0o644)
+				if err != nil {
+					return nil, err
+				}
+			}
+		}
 		if !bytes.Equal(original, base) {
 			next, err = exec.Command("git", "merge-file", "-p", filepath.Join(root.Name(), path), filepath.Join(before, path), filepath.Join(after, path)).Output()
 			if err != nil {
@@ -210,6 +224,21 @@ func mergeModuleRegistrations(root *os.Root, before, after string) ([]moduleChan
 	return changes, nil
 }
 
+// alignProviderImports 仅在宿主已直接导入同一路径时替换模板的业务包别名，保留其他注册差异用于冲突检测。
+func alignProviderImports(original, base, next []byte) ([]byte, []byte) {
+	imports := regexp.MustCompile(`(?m)^\t(business[0-9]+) ("[^"\n]+/internal/(?:biz|server|service)/([a-z0-9-]+)")$`)
+	for _, match := range imports.FindAllSubmatch(base, -1) {
+		plain := "\t" + string(match[2])
+		if !bytes.Contains(original, []byte("\n"+plain+"\n")) {
+			continue
+		}
+		replace := strings.NewReplacer(string(match[0]), plain, string(match[1])+".ProviderSet", projectPackageName(string(match[3]))+".ProviderSet")
+		base = []byte(replace.Replace(string(base)))
+		next = []byte(replace.Replace(string(next)))
+	}
+	return base, next
+}
+
 // applyModuleChanges 安装新增骨架和注册变更，Wire 成功后才替换原生成文件。
 func applyModuleChanges(root *os.Root, stage string, additions []string, changes []moduleChange, runner projectCommandRunner) (err error) {
 	var source string
@@ -217,7 +246,7 @@ func applyModuleChanges(root *os.Root, stage string, additions []string, changes
 	if err != nil {
 		return err
 	}
-	var installed []string
+	var createdDirs, installed []string
 	var written []moduleChange
 	defer func() {
 		if err == nil {
@@ -229,11 +258,18 @@ func applyModuleChanges(root *os.Root, stage string, additions []string, changes
 		for _, path := range slices.Backward(installed) {
 			err = errors.Join(err, root.Rename(path, filepath.Join(source, path)))
 		}
+		// 只删除本次创建且仍为空的父目录，保留并发写入的文件。
+		for _, dir := range slices.Backward(createdDirs) {
+			err = errors.Join(err, root.Remove(dir))
+		}
 	}()
 	for _, path := range additions {
 		// Git 不跟踪空目录，首次检出可能没有 api/proto。
-		err = root.MkdirAll(filepath.Dir(path), 0o755)
-		if err != nil {
+		dir := filepath.Dir(path)
+		err = root.Mkdir(dir, 0o755)
+		if err == nil {
+			createdDirs = append(createdDirs, dir)
+		} else if !errors.Is(err, os.ErrExist) {
 			return err
 		}
 		_, err = root.Lstat(path)
