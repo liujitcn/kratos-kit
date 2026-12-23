@@ -236,13 +236,18 @@ func initializeProject(target, frontendModule string) error {
 
 // initializeProjectWithRunner 按发布版本生成三端前端，装配管理端内置模块并验证后端。
 func initializeProjectWithRunner(target, frontendModule string, runner projectCommandRunner, resolve projectDependencyResolver) error {
-	projectProgress.Printf("[2/4] 初始化三端前端")
+	projectProgress.Printf("[2/5] 初始化三端前端")
 	err := initializeFrontend(target, frontendModule, runner, resolve.frontend)
 	if err != nil {
 		return err
 	}
+	projectProgress.Printf("[3/5] 安装前端依赖并生成锁文件")
+	err = runner(target, ".", "make", "-C", "frontend", "init", "CI=false")
+	if err != nil {
+		return fmt.Errorf("初始化前端依赖失败: %w", err)
+	}
 	backendTarget := filepath.Join(target, "backend")
-	projectProgress.Printf("[3/4] 对比 Backend 发布 tag 与本地 Go 模块缓存")
+	projectProgress.Printf("[4/5] 对比 Backend 发布 tag 与本地 Go 模块缓存")
 	var dependency backendDependency
 	dependency, err = resolve.backend()
 	if err != nil {
@@ -262,7 +267,7 @@ func initializeProjectWithRunner(target, frontendModule string, runner projectCo
 	if err != nil {
 		return err
 	}
-	projectProgress.Printf("[4/4] 生成多语言文档、Wire、格式化并测试后端")
+	projectProgress.Printf("[5/5] 生成多语言文档、Wire、格式化并测试后端")
 	for _, args := range [][]string{{"i18n-openapi", "I18N_OFFLINE=1", "I18N_AUTO_LOCALIZE=0"}, {"i18n-verify"}} {
 		err = runner(target, ".", "make", args...)
 		if err != nil {

@@ -161,7 +161,7 @@ go install ./cmd/protoc-gen-go-redact
 go install ./cmd/kratos-admin
 ```
 
-`kratos-admin create <name>` 拒绝覆盖已有目录，默认生成 `system` 本地业务模块。管理端默认加载 RAG 知识库和 BI 分析，无需额外指定。可通过 `--modules` 传入以逗号分隔的本地模块名，通过 `--module` 指定后端 Go module 路径。生成过程会创建目录、渲染模板、查询 kratos-admin 最新稳定 Backend 发布版本及三端前端 CLI 的 npm latest 版本、初始化前端并执行后端验证。
+`kratos-admin create <name>` 拒绝覆盖已有目录，默认生成 `system` 本地业务模块。管理端默认加载 RAG 知识库和 BI 分析，无需额外指定。可通过 `--modules` 传入以逗号分隔的本地模块名，通过 `--module` 指定后端 Go module 路径。生成过程会创建目录、渲染模板、查询 kratos-admin 最新稳定 Backend 发布版本及三端前端 CLI 的 npm latest 版本、执行 `make -C frontend init CI=false` 安装前端依赖并生成锁文件，最后执行后端验证。
 
 在已有项目根目录执行 `kratos-admin add module order` 可追加业务模块，也支持 `kratos-admin add module product,order-item` 批量追加。命令同步后端注册、Wire 和三端前端工作区配置，随后运行 `make -C frontend init CI=false` 更新依赖和锁文件。详见[追加模块](cmd/kratos-admin/README.md#为已有项目追加模块)。
 
