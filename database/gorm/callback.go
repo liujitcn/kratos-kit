@@ -42,6 +42,11 @@ func SkipDataIsolation(db *gorm.DB) *gorm.DB {
 	return callback.SkipDataIsolation(db)
 }
 
+// RegisterDataScopeExcludes 为当前客户端追加查询时免于角色数据范围过滤的表，更新和删除仍受限制。
+func RegisterDataScopeExcludes(db *gorm.DB, tables ...string) error {
+	return callback.RegisterDataScopeExcludes(db, tables...)
+}
+
 // RegisterProjectIsolation 为指定数据库的业务表注册项目隔离，表与字段必须由宿主显式提供。
 func RegisterProjectIsolation(db *gorm.DB, columns map[string]string, load ProjectScopeLoader) error {
 	return callback.RegisterProjectIsolation(db, columns, load)

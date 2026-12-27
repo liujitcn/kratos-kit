@@ -3,6 +3,9 @@ package callback
 import (
 	"context"
 	"fmt"
+	"slices"
+	"strings"
+	"sync"
 
 	"github.com/liujitcn/kratos-kit/auth"
 	"gorm.io/gorm"
@@ -23,6 +26,7 @@ const (
 )
 
 const (
+	dataScopeQueryKey             = "kratos-kit:gorm:data-scope-query"
 	dataScopeCreatedByColumnName  = "created_by"
 	dataScopeDeptIDColumnName     = "id"
 	dataScopeDeptPathColumnName   = "path"
@@ -40,8 +44,32 @@ type dataScopeIdentity struct {
 	dataScope  int32
 }
 
-// addDataScopeWhere 为当前查询、更新和删除语句追加角色数据范围条件。
-func addDataScopeWhere(db *gorm.DB) {
+type dataScopeFilter struct {
+	excludes sync.Map
+}
+
+// RegisterDataScopeExcludes 在客户端的查询过滤器中按物理表名追加排除项。
+func RegisterDataScopeExcludes(db *gorm.DB, tables ...string) error {
+	if db == nil || db.Statement == nil {
+		return fmt.Errorf("数据范围注册缺少数据库客户端")
+	}
+	value, _ := db.Get(dataScopeQueryKey)
+	filter, ok := value.(*dataScopeFilter)
+	if !ok {
+		return fmt.Errorf("当前数据库未安装数据范围回调")
+	}
+	// 无法确定主表的表达式会返回空名，不能将它匹配为公共表。
+	if slices.Contains(tables, "") {
+		return fmt.Errorf("数据范围排除表名不能为空")
+	}
+	for _, table := range tables {
+		filter.excludes.Store(table, struct{}{})
+	}
+	return nil
+}
+
+// addDataScopeWhere 分别为主表和关联表追加角色数据范围条件。
+func (f *dataScopeFilter) addDataScopeWhere(db *gorm.DB) {
 	if shouldSkipDataIsolation(db) || db == nil || db.Statement == nil || db.Error != nil {
 		return
 	}
@@ -53,8 +81,13 @@ func addDataScopeWhere(db *gorm.DB) {
 		db.Error = db.AddError(err)
 		return
 	}
-	hasMainScope := isDataScopeDeptTable(db) || isDataScopeUserTable(db) || hasDataScopeCreatedByField(db, scopedTables)
-	hasJoinScope := hasDataScopeJoin(db, scopedTables)
+	_, excluded := f.excludes.Load(dataScopeMainTable(db))
+	hasMainScope := !excluded && (isDataScopeDeptTable(db) || isDataScopeUserTable(db) || hasDataScopeCreatedByField(db, scopedTables))
+	match := func(reference sqlTableReference) bool {
+		_, skip := f.excludes.Load(reference.name)
+		return !skip && isDataScopeTableReference(reference, scopedTables)
+	}
+	hasJoinScope := hasScopedJoin(db, match)
 	if db.Error != nil {
 		return
 	}
@@ -75,10 +108,29 @@ func addDataScopeWhere(db *gorm.DB) {
 	if hasMainScope {
 		exprs = append(exprs, dataScopeExpr(db, identity))
 	}
-	exprs = append(exprs, applyDataScopeJoinConditions(db, identity, scopedTables)...)
+	exprs = append(exprs, applyDataScopeJoinConditions(db, identity, match)...)
 	if len(exprs) > 0 {
 		db.Statement.AddClause(clause.Where{Exprs: exprs})
 	}
+}
+
+// dataScopeMainTable 按实际 FROM 表匹配排除项，避免将业务表的别名误当成公共表。
+func dataScopeMainTable(db *gorm.DB) string {
+	if from, ok := db.Statement.Clauses["FROM"].Expression.(clause.From); ok && len(from.Tables) > 0 {
+		if len(from.Tables) != 1 || from.Tables[0].Raw {
+			return ""
+		}
+		if from.Tables[0].Name != clause.CurrentTable {
+			return normalizeSQLIdentifier(from.Tables[0].Name)
+		}
+	}
+	if db.Statement.TableExpr != nil {
+		for part := range strings.FieldsSeq(db.Statement.TableExpr.SQL) {
+			return normalizeRawSQLIdentifier(db, part)
+		}
+		return ""
+	}
+	return db.Statement.Table
 }
 
 // dataScopeForStatement 从当前 GORM 语句上下文读取角色数据范围。
@@ -167,19 +219,8 @@ func dataScopeTables(db *gorm.DB) (map[string]struct{}, error) {
 	return tables, err
 }
 
-// hasDataScopeJoin 判断当前语句是否关联了需要数据范围隔离的表。
-func hasDataScopeJoin(db *gorm.DB, scopedTables map[string]struct{}) bool {
-	match := func(reference sqlTableReference) bool {
-		return isDataScopeTableReference(reference, scopedTables)
-	}
-	return hasScopedJoin(db, match)
-}
-
 // applyDataScopeJoinConditions 将关联表数据范围条件写入 JOIN ON，并返回兜底条件。
-func applyDataScopeJoinConditions(db *gorm.DB, identity dataScopeIdentity, scopedTables map[string]struct{}) []clause.Expression {
-	match := func(reference sqlTableReference) bool {
-		return isDataScopeTableReference(reference, scopedTables)
-	}
+func applyDataScopeJoinConditions(db *gorm.DB, identity dataScopeIdentity, match func(sqlTableReference) bool) []clause.Expression {
 	build := func(reference sqlTableReference) clause.Expression {
 		if reference.name == dataScopeDeptTableName {
 			return dataScopeDeptExprForTable(identity, reference.alias)

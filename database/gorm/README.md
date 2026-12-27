@@ -16,7 +16,7 @@
 | 表注释 | 自动迁移后为实现 `TableCommenter` 的已注册模型回填表注释 |
 | 审计字段 | 创建时填充 `created_by`、`updated_by`、`created_at`、`updated_at`；更新时刷新 `updated_by`、`updated_at` |
 | 租户隔离 | 自动填充 `tenant_id`，并为查询、更新、删除和关联查询追加租户条件 |
-| 数据范围 | 根据登录 token 中的数据范围过滤本人、本部门、本部门及下级部门数据 |
+| 数据范围 | 按角色过滤本人、本部门、本部门及下级部门数据，可按数据源排除共享表的查询过滤 |
 | 项目隔离 | 调用方显式提供表与项目字段映射；查询按租户项目配对过滤，新增校验归属，更新禁止修改归属 |
 | 安全边界 | 租户、角色范围和通用 Raw 防护保留无身份系统调用豁免；项目隔离默认拒绝缺少身份的受保护访问；普通认证请求的不可安全改写 SQL 默认拒绝 |
 | 扩展回调 | 支持 Query、Row、Raw、Create、Update、Delete 及查询、写入后置回调 |
@@ -37,7 +37,7 @@
 | `internal/callback/join.go` / `internal/callback/sql.go` | 各类隔离共用的模型关联、JOIN 条件改写与 SQL 片段解析 |
 | `internal/callback/models.go` | 客户端模型范围及隔离、审计字段元数据缓存 |
 
-回调实现集中在 `internal/callback`，不反向依赖根包，避免与 `NewGormClient` 形成循环引用。客户端通过内部模型绑定入口共享迁移与回调元数据；调用方使用根包公开的 `RegisterCallback*`、`RegisterProjectIsolation`、`SkipDataIsolation` 和模型注册函数。
+回调实现集中在 `internal/callback`，不反向依赖根包，避免与 `NewGormClient` 形成循环引用。客户端通过内部模型绑定入口共享迁移与回调元数据。调用方使用根包公开的 `RegisterCallback*`、`RegisterDataScopeExcludes`、`RegisterProjectIsolation`、`SkipDataIsolation` 和模型注册函数。
 
 回调回归验证覆盖注册器、项目隔离与保存点，并通过公开客户端入口检查多类回调的组合行为。
 
@@ -384,6 +384,20 @@ err = runner.Run(ctx, moduleName)
 `base_dept.path` 应使用 `/` 分隔祖先部门 ID，例如 `/0/1/2`。
 
 未携带 token 时跳过角色数据范围条件。未知的非零限制型数据范围按无权限处理。
+
+### 共享表查询
+
+字典等共享表可以保留创建人审计字段，查询时允许不同创建人读取。在 `NewGormClient` 创建客户端后、开始处理请求前，使用服务端确定的物理表名注册。
+
+```go
+if err = gorm.RegisterDataScopeExcludes(client.DB, "base_dict", "base_dict_item"); err != nil {
+	return err
+}
+```
+
+注册仅对该客户端及其事务和子会话生效，可多次追加。Query 和 Row 回调分别判断主表和每张 JOIN 表，别名不参与排除匹配。未注册的表仍执行角色数据范围过滤。
+
+更新和删除继续校验角色数据范围。审计填充、租户和项目隔离、软删除、显式查询条件以及原生 SQL 防护均保持原有行为。
 
 ## 项目隔离
 

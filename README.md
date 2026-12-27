@@ -49,7 +49,7 @@ MCP 服务端与工具生成器统一基于 `mark3labs/mcp-go`，支持 Streamab
 
 | 模块 | 能力 |
 | --- | --- |
-| [`database/gorm`](database/gorm/README.md) | GORM 多驱动客户端、迁移、审计、租户/数据范围/项目隔离和可观测性。 |
+| [`database/gorm`](database/gorm/README.md) | GORM 多驱动客户端、迁移、审计、租户/数据范围/项目隔离和可观测性，支持按数据源指定查询时共享的表。 |
 | [`database/ent`](database/ent/README.md) | Ent driver、连接池、迁移回调、表注释和审计 mixin。 |
 | [`auth`](auth/README.md) | 认证、JWT/Session/API Key/Basic/HMAC/mTLS/OAuth2/OIDC 以及 Casbin/OPA/Cerbos/Zanzibar 鉴权适配。 |
 | [`oauth`](oauth/README.md) | GitHub、Gitee、Google、微信、企业微信、钉钉、飞书 OAuth 流程。 |
