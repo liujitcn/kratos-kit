@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-// adaptFrontend 适配三端业务包名、导出检查和类型配置，移除目录占位文件和 npm 发布能力。
+// adaptFrontend 适配三端业务包名、类型检查和微信构建配置，移除目录占位文件和 npm 发布能力。
 func adaptFrontend(root, businessModules string) error {
 	modules := strings.Split(businessModules, ",")
 	localPackage := regexp.MustCompile(`@local/[a-z][a-z0-9-]*`)
@@ -110,6 +110,14 @@ func adaptFrontend(root, businessModules string) error {
 			content = strings.ReplaceAll(content, "VITE_APP_BASE_PATH=/app/", "VITE_APP_BASE_PATH=/"+terminal+"/")
 		case "uni-app/apps/uni-app/vite.config.ts":
 			content = strings.NewReplacer(
+				// 即使后续才追加 system，也不能让官方源码别名截获本地业务包。
+				"{ find: '@system', replacement: resolve(systemRoot, 'src') }", `{
+          find: /^@system(?=\/|$)(?!\/uni-app-module(?:\/|$))/,
+          replacement: resolve(systemRoot, 'src'),
+        }`,
+				// pnpm 将移动端依赖安装在宿主下，别名与页面生成器必须解析到同一份源码。
+				"const coreRoot = resolve(workspaceRoot, 'node_modules/", "const appRoot = dirname(fileURLToPath(import.meta.url))\nconst coreRoot = resolve(appRoot, 'node_modules/",
+				"const systemRoot = resolve(workspaceRoot, 'node_modules/", "const systemRoot = resolve(appRoot, 'node_modules/",
 				"function resolveHttpsOptions(env, root)", "function resolveHttpsOptions(env: Record<string, string>, root: string)",
 				"function resolveEnv(mode)", "function resolveEnv(mode: string)",
 				"defineConfig(({ mode }) =>", "defineConfig(({ mode }: ConfigEnv): UserConfig =>",
@@ -120,6 +128,16 @@ func adaptFrontend(root, businessModules string) error {
 		case "uni-app/apps/uni-app/vite-env.d.ts":
 			if !strings.Contains(content, "declare module '*.uvue'") {
 				content += "\ndeclare module '*.uvue' {\n  import type { DefineComponent } from 'vue'\n\n  const component: DefineComponent\n  export default component\n}\n"
+			}
+		case "taro-app/apps/taro-app/config/index.ts":
+			// 旧模板也可启用 Taro 原生分包优化；Webpack 插件由匹配版本的 npm CLI 注册。
+			if !strings.Contains(content, "optimizeMainPackage:") {
+				content = strings.Replace(content, "    mini: {\n", "    mini: {\n      optimizeMainPackage: { enable: true },\n", 1)
+			}
+		case "uni-app/apps/uni-app/manifest.json", "taro-app/apps/taro-app/project.config.json":
+			content, err = adaptWeixinSettings(relative, content)
+			if err != nil {
+				return err
 			}
 		case "uni-app/apps/uni-app/package.json", "uni-app/apps/uni-app/tsconfig.tsc.json":
 			var config map[string]any
@@ -164,4 +182,51 @@ func adaptFrontend(root, businessModules string) error {
 		}
 		return os.WriteFile(path, []byte(content), 0o644)
 	})
+}
+
+// adaptWeixinSettings 补齐两端微信构建默认值，不覆盖脚手架显式设置或重排已完整的配置。
+func adaptWeixinSettings(path, content string) (string, error) {
+	var config map[string]any
+	err := json.Unmarshal([]byte(content), &config)
+	if err != nil {
+		return "", fmt.Errorf("解析 %s: %w", path, err)
+	}
+	weixin := config
+	changed := false
+	if strings.HasSuffix(path, "/manifest.json") {
+		weixin, _ = config["mp-weixin"].(map[string]any)
+		if weixin == nil {
+			return "", fmt.Errorf("%s 缺少 mp-weixin 配置", path)
+		}
+		if _, exists := weixin["lazyCodeLoading"]; !exists {
+			weixin["lazyCodeLoading"] = "requiredComponents"
+			changed = true
+		}
+	}
+	if weixin == nil {
+		return "", fmt.Errorf("%s 必须是微信项目配置对象", path)
+	}
+	setting, ok := weixin["setting"].(map[string]any)
+	if !ok {
+		if _, exists := weixin["setting"]; exists {
+			return "", fmt.Errorf("%s 的 setting 必须是对象", path)
+		}
+		setting = make(map[string]any)
+		weixin["setting"] = setting
+	}
+	for _, key := range []string{"minified", "minifyWXML", "minifyWXSS"} {
+		if _, exists := setting[key]; !exists {
+			setting[key] = true
+			changed = true
+		}
+	}
+	if !changed {
+		return content, nil
+	}
+	var data []byte
+	data, err = json.MarshalIndent(config, "", "  ")
+	if err != nil {
+		return "", fmt.Errorf("生成 %s: %w", path, err)
+	}
+	return string(data) + "\n", nil
 }

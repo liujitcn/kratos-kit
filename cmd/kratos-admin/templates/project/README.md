@@ -41,6 +41,17 @@ make -C frontend check
 
 具体配置位于 `backend/configs`。生产环境应替换示例密钥、数据库和缓存连接信息。
 
+## 微信小程序构建
+
+在项目根目录执行 `make build-mp-weixin` 构建两个微信生产包。只构建一端时使用 `make -C frontend build-uni-app-mp-weixin` 或 `make -C frontend build-taro-app-mp-weixin`。`make build` 不包含小程序。
+
+| 端 | 微信开发者工具导入目录 |
+| --- | --- |
+| uni-app | `frontend/uni-app/apps/uni-app/dist/build/mp-weixin` |
+| Taro | `frontend/taro-app/apps/taro-app/dist/build/mp-weixin` |
+
+使用配套的移动端底座处理会员分包和默认图片，业务图片优先通过模块导入，不要在宿主重复注册打包插件。发布前在微信开发者工具「代码依赖分析」中检查主包大小和分包引用。
+
 ## 版本发布
 
 ```bash
@@ -65,6 +76,6 @@ backend/internal/i18n/assets
 backend/internal/openapi/assets
 ```
 
-数据库迁移遵循 `backend/AGENTS.md`，按执行依赖顺序将新增 SQL 追加到对应的已有脚本末尾，不为新模块单独创建迁移文件。
+数据库迁移遵循 `backend/AGENTS.md`，按执行依赖顺序将新增 SQL 追加到对应的已有脚本末尾，不为新模块单独创建迁移文件。初始化 SQL 使用单条幂等 `INSERT`；已有数据库的兼容性更新写入 `default_data_update.up.sql`，国际化 SQL 按 `target_key` 表名前缀分块维护。
 
 完成 Proto、代码生成、模型注册、迁移和前端 RPC 后，执行 `make -C backend gen`、`make -C backend test` 和 `make -C frontend check`。

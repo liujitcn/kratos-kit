@@ -27,6 +27,8 @@
 - 修改前核对 `backend/internal/const/app.go` 中的 `Version` 和 `backend/migration/assets` 下的实际目录。优先使用已有的初始化脚本（初始目录为 `v0.0.1`），保留历史版本，不得根据应用版本自动创建迁移目录。
 - 按业务用途和数据源选择原始脚本。新增 SQL 按执行依赖顺序追加到文件末尾，先写被依赖的数据，再写引用它的数据。不得重排已有语句，不得新增迁移文件。没有对应脚本时先向用户确认。
 - 默认数据、配置更新和国际化译文分别使用已有的 `default_data.up.sql`、`default_data_update.up.sql` 和 `i18n.<locale>.up.sql`。各语言的翻译目标和追加顺序必须一致。
+- `default_data.up.sql` 和 `i18n.<locale>.up.sql` 只维护新环境初始化数据：使用幂等的单条 `INSERT`，每条 SQL 占一行；除 MySQL 会话级 `SET` 外，不得写 `UPDATE`、`DELETE` 或 `TRUNCATE`。已有环境的兼容性修改只能写入 `default_data_update.up.sql`；该脚本只能更新 kratos-admin 提供的初始化数据，不得更新当前项目自身业务数据或脚本自身。更新语句按表名词典序分块，每个表组保留一行中文注释，且一条 SQL 占一行。
+- `default_data.up.sql` 按表名词典序分组，同一表内固定 ID 升序排列，每个表组保留一行中文注释；`i18n.<locale>.up.sql` 按 `target_key` 的表名前缀分块，相同 `target_key` 连续并按 `target_id` 升序，每个分块保留一行中文注释。MySQL/PostgreSQL 对应脚本保持数据和顺序一致。
 - 通用迁移在 `mysql` 和 `postgres` 下均有对应脚本时，按各自方言同步追加，保持表结构、初始化数据、菜单权限、国际化内容和执行顺序一致。缺少对应脚本时不得自行补建。
 
 ## 生成与验证

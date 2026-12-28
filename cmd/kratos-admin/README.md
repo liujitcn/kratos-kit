@@ -88,11 +88,17 @@ shop-admin
 
 每次创建项目都会查询 kratos-admin 远端最新稳定 Backend tag 和三个前端 CLI 的 npm latest 版本，单次版本查询有 20 秒超时。只有已确认的最新版本才可复用本地依赖缓存；无法确认远端最新版本时直接失败。任一阶段失败都会删除本次新建的未完成目录。命令会实时转发子命令输出，并每 10 秒打印一次仍在执行的状态。
 
+## 微信小程序构建
+
+`create` 使用两端 npm CLI 生成宿主，补齐微信压缩选项、uni-app 按需加载和 Taro 主包优化。uni-app 从宿主目录解析 core 和 system，避免 pnpm 隔离安装时别名指向错误。会员分包、默认图片优化由配套版本的 core 和前端 CLI 提供，不在 Go 模板中重复注入插件或安装 `sharp`。只升级 Go CLI 不会给旧版 core 增加这些能力。
+
+在生成项目根目录执行 `make build-mp-weixin` 单独构建两个微信生产包；`make build` 仍只构建后端和 H5。已有项目的 `add module` 沿用原来的前端版本，不用于升级底座。
+
 ## 项目开发规则
 
 `create` 生成六份分层的 `AGENTS.md`。[根目录](templates/project/AGENTS.md) 说明规则入口和跨端协作，[后端](templates/backend/AGENTS.md) 维护契约、Biz、生成与迁移规范，[前端](templates/frontend/AGENTS.md) 维护三端通用约定。前端工作区初始化完成后再写入前端通用规则和[管理端](templates/frontend/admin/AGENTS.md)、[uni-app](templates/frontend/uni-app/AGENTS.md)、[Taro](templates/frontend/taro-app/AGENTS.md) 的专属规则，避免提前创建目标目录。
 
-初始迁移目录只包含说明文件。新增 SQL 按依赖顺序追加到已有脚本末尾，不随应用版本自动创建迁移目录或文件。已有 MySQL 和 PostgreSQL 对应脚本时同步维护。
+初始迁移目录只包含说明文件。新增 SQL 按依赖顺序追加到已有脚本末尾，不随应用版本自动创建迁移目录或文件。已有 MySQL 和 PostgreSQL 对应脚本时同步维护。初始化脚本只使用单条幂等 `INSERT`；兼容已有数据库的 `UPDATE` 单独写入 `default_data_update.up.sql`。默认数据按表名词典序分组，国际化脚本按 `target_key` 表名前缀分块，规则随生成项目的 `AGENTS.md` 一起下发。
 
 规则随 CLI 编译嵌入。修改模板后，在本目录执行 `GOWORK=off go install .`，后续 `create` 才会使用本地新版规则。已有项目可按目录合并规则，保留项目自己的约定。
 

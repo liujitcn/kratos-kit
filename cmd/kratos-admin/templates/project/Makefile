@@ -8,7 +8,7 @@
 #   Docker 镜像：make docker-build
 
 .PHONY: help init hooks check gen \
-	build build-backend build-frontend package package-backend package-frontend \
+	build build-backend build-frontend build-mp-weixin package package-backend package-frontend \
 	i18n i18n-check i18n-verify i18n-sync i18n-locale i18n-openapi \
 	docker-check docker-config docker-build docker-run docker-stop \
 	tag
@@ -105,9 +105,13 @@ build-backend:
 		CGO_ENABLED="$(CGO_ENABLED)" GOOS="$(GOOS)" GOARCH="$(GOARCH)" \
 		BUILD_FLAGS="$(BUILD_FLAGS)" BINARY="$(BINARY)"
 
-# 只构建三个前端 H5 宿主；微信小程序产物由 frontend/build-mp-weixin 单独构建。
+# 只构建三个前端 H5 宿主。
 build-frontend:
 	@$(MAKE) -C "$(FRONTEND_DIR)" build-h5
+
+# 单独构建 uni-app 和 Taro 微信小程序生产包。
+build-mp-weixin:
+	@$(MAKE) -C "$(FRONTEND_DIR)" build-mp-weixin
 
 # 构建后端二进制和三个前端 H5 宿主。
 build: build-backend build-frontend
@@ -272,7 +276,8 @@ help:
 	@echo "  make init                         初始化 Git hooks"
 	@echo "  make gen                          生成后端、前端和文档产物"
 	@echo "  make check                        执行 Backend、Frontend 和国际化检查"
-	@echo "  make build                        构建后端和三个前端宿主"
+	@echo "  make build                        构建后端和三个前端 H5 宿主"
+	@echo "  make build-mp-weixin              构建 uni-app 和 Taro 微信小程序"
 	@echo "  make package                      生成后端压缩包和全部 npm 包"
 	@echo "  make docker-build                 构建 Docker 镜像"
 	@echo "  make tag VERSION=0.0.1            发布根项目和 Backend tag（会提交并推送）"
