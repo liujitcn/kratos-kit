@@ -81,7 +81,7 @@ MCP 服务端与工具生成器统一基于 `mark3labs/mcp-go`，支持 Streamab
 | [`cmd/protoc-gen-go-agent-tool`](cmd/protoc-gen-go-agent-tool/README.md) | 从 protobuf service 生成 Eino Agent Tool。 |
 | [`cmd/protoc-gen-go-mcp-tool`](cmd/protoc-gen-go-mcp-tool/README.md) | 从 protobuf service 生成基于 mark3labs/mcp-go 的 MCP Tool 注册代码。 |
 | [`cmd/protoc-gen-go-redact`](cmd/protoc-gen-go-redact/README.md) | 从 protobuf 字段规则生成脱敏代码和规则契约。 |
-| [`cmd/kratos-admin`](cmd/kratos-admin/README.md) | 按项目名生成后端模板、目录结构和三端前端初始化结果。 |
+| [`cmd/kratos-admin`](cmd/kratos-admin/README.md) | 创建包含 Go 后端、三端前端、Docker 构建和 GitHub Actions 工作流的项目，支持追加业务模块。 |
 
 ## 安装
 
@@ -165,7 +165,9 @@ go install ./cmd/kratos-admin
 
 在已有项目根目录执行 `kratos-admin add module order` 可追加业务模块，也支持 `kratos-admin add module product,order-item` 批量追加。命令同步后端注册、Wire 和三端前端工作区配置，随后运行 `make -C frontend init CI=false` 更新依赖和锁文件。详见[追加模块](cmd/kratos-admin/README.md#为已有项目追加模块)。
 
-生成的项目保留本地空目录，不写入 `.gitkeep`。后端入口注册 MySQL、PostgreSQL、Zap 和 Consul，默认使用 MySQL。首次克隆后执行 `make -C backend run-only` 会自动创建本地密钥目录 `backend/data`。
+生成的项目保留本地空目录，不写入 `.gitkeep`。首次克隆后，`make -C frontend init` 会补建 uni-app 和 Taro 各业务模块导出所需的 `src/views` 目录。后端入口注册 MySQL、PostgreSQL、Zap 和 Consul，默认使用 MySQL。执行 `make -C backend run-only` 会自动创建本地密钥目录 `backend/data`。
+
+新项目可用 `make docker-build` 打包三端 H5，构建 Linux AMD64 和 ARM64 双架构镜像。GitHub Actions 在推送到 `main` 或向其提交 PR 时运行 CI。推送根标签 `vX.Y.Z` 时，工作流复用 CI 产物并校验后端版本，配置 SWR 后自动推送镜像。手动运行或未配置镜像路径时只验证构建。详见 [Docker 与 GitHub Actions](cmd/kratos-admin/README.md#docker-与-github-actions)。
 
 新项目在根目录、`backend`、`frontend` 以及 `frontend` 下的 `admin`、`uni-app`、`taro-app` 各生成一份 `AGENTS.md`。从根目录开始按改动范围阅读，具体分工见 [CLI 项目开发规则](cmd/kratos-admin/README.md#项目开发规则)。
 

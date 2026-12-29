@@ -1,0 +1,73 @@
+name: 华为云 SWR 镜像发布
+
+on:
+  push:
+    # make tag 同时推送 backend/vX.Y.Z，只有根项目标签发布镜像。
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  # 在 main 上手动验证双架构构建，不读取登录凭据。
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+    with:
+      upload_web: true
+
+  image:
+    name: 构建双架构镜像
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SWR_IMAGE: ${{ vars.SWR_IMAGE }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 校验发布版本
+        run: |
+          version=$(sed -n 's/^[[:space:]]*Version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' backend/internal/const/app.go)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo '::error::后端 Version 必须是 X.Y.Z 格式'
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" != "refs/tags/v$version" ]]; then
+            echo '::error::Git 标签与后端 Version 不一致'
+            exit 1
+          fi
+          echo "TAG=$version" >> "$GITHUB_ENV"
+          if [[ "$GITHUB_EVENT_NAME" == push && -n "$SWR_IMAGE" ]]; then
+            if [[ ! "$SWR_IMAGE" =~ ^[a-z0-9.-]+\.[a-z0-9.-]+(:[0-9]+)?/[a-z0-9._-]+/[a-z0-9._/-]+$ ]]; then
+              echo '::error::SWR_IMAGE 应填写域名/组织/镜像名，不含协议和标签'
+              exit 1
+            fi
+            echo "SWR_REGISTRY=${SWR_IMAGE%%/*}" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: backend/web
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: 登录华为云 SWR
+        if: github.event_name == 'push' && github.ref_type == 'tag' && env.SWR_IMAGE != ''
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.SWR_REGISTRY }}
+          username: ${{ secrets.SWR_USERNAME }}
+          password: ${{ secrets.SWR_PASSWORD }}
+      - name: 使用已检查的三端 H5 构建镜像
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag && -n "$SWR_IMAGE" ]]; then
+            make docker-image IMAGE="$SWR_IMAGE" DOCKER_OUTPUT=type=image,oci-mediatypes=false,push=true
+            docker buildx imagetools inspect "$SWR_IMAGE:$TAG"
+          else
+            echo '::notice::手动验证或未配置 SWR_IMAGE，本次只构建，不推送'
+            make docker-image DOCKER_OUTPUT=type=cacheonly
+          fi

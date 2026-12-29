@@ -51,8 +51,11 @@ make -C frontend init CI=false
 
 ```text
 shop-admin
+├── .github/workflows/{ci,release}.yml
 ├── backend
 │   ├── AGENTS.md
+│   ├── Dockerfile
+│   ├── .dockerignore
 │   ├── api/proto/<module>/{admin,app,config}/v1
 │   ├── internal/{biz,data,service,server,task,module}
 │   ├── configs
@@ -87,6 +90,14 @@ shop-admin
 生成环境需要 Go、Node.js、pnpm、make、Python 3（含 PyYAML）和 Perl。业务模块的三个前端 npm 包分别使用 `@<module>/admin-module`、`@<module>/uni-app-module`、`@<module>/taro-app-module`。生成项目提供 `make tag` 统一发布根项目及 Backend tag，前端业务包为私有包，仅支持本地构建和打包，后端静态资源位于 `backend/web`，运行期根密钥位于 `backend/data/root.key`。
 
 每次创建项目都会查询 kratos-admin 远端最新稳定 Backend tag 和三个前端 CLI 的 npm latest 版本，单次版本查询有 20 秒超时。只有已确认的最新版本才可复用本地依赖缓存；无法确认远端最新版本时直接失败。任一阶段失败都会删除本次新建的未完成目录。命令会实时转发子命令输出，并每 10 秒打印一次仍在执行的状态。
+
+## Docker 与 GitHub Actions
+
+`create` 自带 Docker 和 GitHub Actions 模板，创建项目无需安装 Docker。生成后运行 `make docker-build` 构建三端 H5 和 Linux AMD64、ARM64 镜像，也可以用 `DOCKER_PLATFORM=linux/amd64` 构建单架构。推送目标由 `DOCKER_PUSH_IMAGE` 和 `HARBOR_PUSH_IMAGE` 指定。
+
+`main` 分支的推送和 PR 运行 CI。根标签 `vX.Y.Z` 复用 CI 并校验后端版本，配置仓库变量 `SWR_IMAGE` 和密钥 `SWR_USERNAME`、`SWR_PASSWORD` 后才会发布镜像。手动运行只验证构建。详见生成项目的 [Docker 用法](templates/project/README.md#docker-镜像) 和 [GitHub Actions 配置](templates/project/README.md#github-actions)。
+
+`add module` 保留已有项目的 Docker 配置和工作流。
 
 ## 微信小程序构建
 

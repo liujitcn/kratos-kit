@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-// adaptFrontend 适配三端业务包名、类型检查和微信构建配置，移除目录占位文件和 npm 发布能力。
+// adaptFrontend 适配三端业务包名、初始化、检查和微信构建配置，移除目录占位文件和 npm 发布能力。
 func adaptFrontend(root, businessModules string) error {
 	modules := strings.Split(businessModules, ",")
 	localPackage := regexp.MustCompile(`@local/[a-z][a-z0-9-]*`)
@@ -68,6 +68,11 @@ func adaptFrontend(root, businessModules string) error {
 			content = publishOptions.ReplaceAllString(content, "")
 			content = strings.ReplaceAll(content, "# ===== npm 发布参数 =====", "# ===== npm 打包参数 =====")
 			content = strings.ReplaceAll(content, "NPM_PACK_DEST ?= dist/npm\n\n\n", "NPM_PACK_DEST ?= dist/npm\n\n")
+			// Git 不跟踪空目录，移动端的包导出检查要求每个模块的 views 目录存在。
+			content = strings.Replace(content, "\ninit:\n", `
+init:
+	@mkdir -p $(foreach module,$(BUSINESS_MODULES),uni-app/packages/modules/$(module)/src/views taro-app/packages/modules/$(module)/src/views)
+`, 1)
 		} else if terminal != "admin" {
 			content = localPackage.ReplaceAllStringFunc(content, func(name string) string {
 				moduleName := strings.TrimPrefix(name, "@local/")

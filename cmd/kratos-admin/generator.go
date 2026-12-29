@@ -68,7 +68,7 @@ type projectOptions struct {
 	frontendModule string
 }
 
-// createProjectWithOptions 创建项目骨架，初始化各端后再写入前端开发规则。
+// createProjectWithOptions 按项目名生成项目骨架和镜像配置，初始化各端后再写入前端开发规则。
 func createProjectWithOptions(options projectOptions, cwd string, initializer projectInitializer) (target string, err error) {
 	projectName := path.Base(filepath.Clean(options.projectName))
 	if projectName == "." || projectName == "/" || projectName == "" {
@@ -121,6 +121,7 @@ func createProjectWithOptions(options projectOptions, cwd string, initializer pr
 	tokens := map[string]string{
 		"__MODULE_PATH__":      modulePath,
 		"__PROJECT_NAME__":     projectName,
+		"__IMAGE_NAME__":       strings.ToLower(projectName),
 		"__PACKAGE_NAME__":     projectPackageName(projectName),
 		"__BUSINESS_PACKAGE__": projectPackageName(modules[0]),
 		"__FRONTEND_MODULE__":  modules[0],

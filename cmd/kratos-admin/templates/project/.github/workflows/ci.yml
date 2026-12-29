@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+    inputs:
+      upload_web:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: 后端检查与编译
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.14.0
+          install-only: true
+          working-directory: backend
+      - run: make -C backend check
+      - name: 按镜像的编译方式检查已提交的入口
+        working-directory: backend
+        run: CGO_ENABLED=0 go build -o "$RUNNER_TEMP/server" ./internal/cmd/server
+
+  frontend:
+    name: 三端检查、国际化与 H5 构建
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/admin/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/admin/.nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/*/pnpm-lock.yaml
+      # UTS 的 Linux 可选依赖标为 gnu，Rollup 和 Ubuntu 使用 glibc。
+      - name: 兼容 uni-app 的 Linux 原生依赖
+        run: pnpm --dir frontend/uni-app config set --location=project --json supportedArchitectures '{"libc":["current","gnu"]}'
+      - run: make -C frontend init PNPM_INSTALL="pnpm install --frozen-lockfile"
+      - run: make -C frontend check
+      - run: make i18n-check i18n-verify
+      - run: make build-frontend
+      - name: 核对三个 H5 入口
+        run: |
+          for app in admin uni-app taro-app; do
+            test -s "backend/web/$app/index.html"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.upload_web
+        with:
+          name: web
+          path: backend/web/
+          if-no-files-found: error
+          retention-days: 1

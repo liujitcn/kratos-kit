@@ -8,8 +8,11 @@
 
 ```text
 .
+├── .github/workflows/{ci,release}.yml
 ├── backend
 │   ├── AGENTS.md
+│   ├── Dockerfile
+│   ├── .dockerignore
 │   ├── api/proto
 │   ├── internal/{biz,data,service,server,task,module}
 │   ├── configs
@@ -51,6 +54,44 @@ make -C frontend check
 | Taro | `frontend/taro-app/apps/taro-app/dist/build/mp-weixin` |
 
 使用配套的移动端底座处理会员分包和默认图片，业务图片优先通过模块导入，不要在宿主重复注册打包插件。发布前在微信开发者工具「代码依赖分析」中检查主包大小和分包引用。
+
+## Docker 镜像
+
+在项目根目录运行以下命令。默认镜像为 `__IMAGE_NAME__`，标签取自 `backend/internal/const/app.go` 的 `Version`，可用 `IMAGE`、`TAG` 覆盖。
+
+```bash
+make docker-buildx-check
+make docker-build
+make docker-run
+make docker-stop
+```
+
+`make docker-build` 先构建三个 H5 宿主，再由 Buildx 在镜像内交叉编译后端，默认平台为 `linux/amd64,linux/arm64`。本地双架构构建需使用支持多平台的 Docker 镜像存储和构建器。单架构可执行 `make docker-build DOCKER_PLATFORM=linux/amd64`，平台列表用 `DOCKER_PLATFORMS` 覆盖。已有完整的 `backend/web` 时可用 `make docker-image` 直接打包。修改 Go 依赖注入后先重新生成 Wire。
+
+`make docker-run` 首次将示例配置复制到 `backend/runtime/configs`，以只读方式挂载，默认映射 HTTP 7001 和 gRPC 6001。可提前执行 `make docker-config`，在启动前修改数据库和 Redis 地址。镜像会包含 `backend/configs` 中的普通配置，生产凭据和根密钥请在运行时挂载。数据、日志和备份分别保存在 `backend/data`、`backend/logs`、`backend/backups`。
+
+先用 `docker login` 登录目标仓库，再按需推送本地镜像。把示例域名和组织替换成自己的仓库，路径不带协议和标签。
+
+```bash
+make docker-push-hw DOCKER_PUSH_IMAGE=swr.example.com/team/__IMAGE_NAME__
+make docker-push-harbor HARBOR_PUSH_IMAGE=harbor.example.com/team/__IMAGE_NAME__
+```
+
+`make docker-push` 会推送到上述变量中已配置的所有目标，至少需要一项。推送后保留本地镜像。
+
+## GitHub Actions
+
+- [CI](.github/workflows/ci.yml) 在推送到 `main` 或向 `main` 提交 PR 时执行后端检查和编译、三端检查、国际化校验与 H5 构建。请提交 Wire、OpenAPI 等生成文件和三个前端的 `pnpm-lock.yaml`。
+- [镜像发布](.github/workflows/release.yml) 只响应根标签 `vX.Y.Z` 和 `main` 上的手动运行。它复用 CI 的 H5 产物，并核对根标签与后端版本。`backend/vX.Y.Z` 不会重复触发。
+- 手动运行或未设置 `SWR_IMAGE` 时只验证双架构构建。若要在推送根标签时发布到华为云 SWR，在仓库 **Settings → Secrets and variables → Actions** 中添加下列配置。
+
+| 类型 | 名称 | 内容 |
+| --- | --- | --- |
+| Variable | `SWR_IMAGE` | 完整镜像路径，例如 `swr.cn-north-4.myhuaweicloud.com/team/__IMAGE_NAME__`，不含标签 |
+| Secret | `SWR_USERNAME` | SWR 登录用户名 |
+| Secret | `SWR_PASSWORD` | SWR 登录凭据 |
+
+发布标签 `v0.0.1` 对应镜像标签 `0.0.1`。发布成功后工作流会读取远端镜像清单。
 
 ## 版本发布
 
