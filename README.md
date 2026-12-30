@@ -169,7 +169,7 @@ go install ./cmd/kratos-admin
 
 新项目可用 `make docker-build` 打包三端 H5，构建 Linux AMD64 和 ARM64 双架构镜像。GitHub Actions 在推送到 `main` 或向其提交 PR 时运行 CI。推送根标签 `vX.Y.Z` 时，工作流复用 CI 产物并校验后端版本，配置 SWR 后自动推送镜像。手动运行或未配置镜像路径时只验证构建。详见 [Docker 与 GitHub Actions](cmd/kratos-admin/README.md#docker-与-github-actions)。
 
-新项目在根目录、`backend`、`frontend` 以及 `frontend` 下的 `admin`、`uni-app`、`taro-app` 各生成一份 `AGENTS.md`。从根目录开始按改动范围阅读，具体分工见 [CLI 项目开发规则](cmd/kratos-admin/README.md#项目开发规则)。
+新项目在根目录、`backend`、`frontend` 以及 `frontend` 下的 `admin`、`uni-app`、`taro-app` 各生成一份 `AGENTS.md`。根目录和前端的规则都将 [UI 设计规范](cmd/kratos-admin/templates/project/docs/design-language.md) 列为页面改动的必读文档，规范在新项目中位于 `docs/design-language.md`。具体分工见 [CLI 项目开发规则](cmd/kratos-admin/README.md#项目开发规则)。
 
 扩展已有 Biz Case 时，将构造函数和所有接收者方法写在 Case 定义文件中。需要独立维护的逻辑按职责提取到子包，详见[后端规则模板](cmd/kratos-admin/templates/backend/AGENTS.md#biz-根目录与-case-拆分)。
 

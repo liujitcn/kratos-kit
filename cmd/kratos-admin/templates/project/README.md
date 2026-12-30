@@ -19,6 +19,7 @@
 │   ├── migration/assets/v0.0.1/mysql
 │   ├── scripts
 │   └── Makefile
+├── docs/design-language.md
 ├── frontend
 │   ├── AGENTS.md
 │   ├── admin/AGENTS.md
@@ -31,6 +32,8 @@
 ```
 
 前端源码、语言注册和检查构建文件由生成阶段写入；后端业务代码和服务入口属于同一个 Go module。项目只维护自己的业务模块，不修改生成器模板之外的公共运行时。
+
+开发管理端、uni-app 或 Taro 页面前，阅读 [UI 设计规范](docs/design-language.md) 和 [前端规则](frontend/AGENTS.md)。
 
 ## 启动与验证
 

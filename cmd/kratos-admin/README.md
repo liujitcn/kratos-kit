@@ -62,6 +62,7 @@ shop-admin
 │   ├── migration/assets/v0.0.1/mysql
 │   ├── scripts
 │   └── Makefile
+├── docs/design-language.md
 ├── frontend
 │   ├── AGENTS.md
 │   ├── admin/AGENTS.md
@@ -108,6 +109,8 @@ shop-admin
 ## 项目开发规则
 
 `create` 生成六份分层的 `AGENTS.md`。[根目录](templates/project/AGENTS.md) 说明规则入口和跨端协作，[后端](templates/backend/AGENTS.md) 维护契约、Biz、生成与迁移规范，[前端](templates/frontend/AGENTS.md) 维护三端通用约定。前端工作区初始化完成后再写入前端通用规则和[管理端](templates/frontend/admin/AGENTS.md)、[uni-app](templates/frontend/uni-app/AGENTS.md)、[Taro](templates/frontend/taro-app/AGENTS.md) 的专属规则，避免提前创建目标目录。
+
+`create` 同时生成 [UI 设计规范](templates/project/docs/design-language.md)，在生成项目中位于 `docs/design-language.md`。根目录和前端的 `AGENTS.md` 都将它列为 UI 改动的必读文档。
 
 初始迁移目录只包含说明文件。新增 SQL 按依赖顺序追加到已有脚本末尾，不随应用版本自动创建迁移目录或文件。已有 MySQL 和 PostgreSQL 对应脚本时同步维护。初始化脚本只使用单条幂等 `INSERT`；兼容已有数据库的 `UPDATE` 单独写入 `default_data_update.up.sql`。默认数据按表名词典序分组，国际化脚本按 `target_key` 表名前缀分块，规则随生成项目的 `AGENTS.md` 一起下发。
 
